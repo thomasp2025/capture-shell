@@ -43,7 +43,8 @@
 }
 
 /* The capture review page. Every colour, face, radius and ease is a variable
-   from taste.md (served as /taste.css); sizes follow its Rules. Phone first. */
+   from taste.md (served as /taste.css); sizes follow its Rules. Phone first.
+   The copy frames take the brand's own ground, ink and face (--b-*). */
 *,
 *::before,
 *::after {
@@ -74,6 +75,27 @@ body {
 [hidden] {
   display: none !important;
 }
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* The wordmark, as on the site, and the page it is. */
 .top {
@@ -93,54 +115,23 @@ body {
 }
 .runs {
   display: grid;
-  gap: 40px;
+  gap: 48px;
 }
 .empty {
   margin: 8px 0 0;
   color: var(--taste-ink-soft);
 }
 
-/* A brand: its name, then its cards, 12 apart. */
+/* A brand: its cards, 12 apart. */
 .review {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
-.review-head {
-  display: grid;
-  gap: 2px;
-  padding: 0 4px 4px;
-}
-.name {
-  margin: 0;
-  min-width: 0;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--taste-ink);
-  overflow-wrap: anywhere;
-}
-.branch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  margin: 0;
-  font-family: var(--taste-mono);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--taste-ink-faint);
-}
-.branch code {
-  font: inherit;
-  color: var(--taste-ink-soft);
-}
-
 .card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
   padding: 16px;
   border-radius: var(--taste-radius);
@@ -156,6 +147,14 @@ body {
   text-transform: uppercase;
   color: var(--taste-ink-soft);
 }
+.count {
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--taste-ink-faint);
+}
 .gap,
 .problem {
   margin: 0;
@@ -168,6 +167,12 @@ body {
   font-family: var(--taste-mono);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+.review-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 .chip-word {
   font-family: var(--taste-mono);
@@ -182,85 +187,454 @@ body {
   position: absolute;
   top: 6px;
   left: 6px;
-  min-width: 1.3em;
-  padding: 0.12em 0.28em;
-  border-radius: var(--taste-radius-control);
+  z-index: 1;
+  min-width: 1.4em;
+  padding: 0.14em 0.3em;
+  border-radius: 6px;
   background: var(--taste-scrim);
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--taste-ink);
+  pointer-events: none;
 }
 
-/* The assets of a kind: the picks on the picked grey, then the alternatives;
-   an out is dimmed. Each at its own shape; a full page shows its top. */
-.grid {
+/* The header: the brand, its numbers, approve and hold. */
+.brand-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.wordmark {
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(240px, calc(50% - 6px)), 1fr));
-  gap: 16px 12px;
+  place-items: center;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: var(--taste-radius-inner);
+  background: var(--b-ground);
+}
+.wordmark img {
+  display: block;
+  height: 22px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+.brand-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.name {
   margin: 0;
-  padding: 0;
-  list-style: none;
+  min-width: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--taste-ink);
+  overflow-wrap: anywhere;
 }
-.grid.kind-logo,
-.grid.kind-photo,
-.grid.kind-product {
-  grid-template-columns: repeat(auto-fill, minmax(min(160px, calc(50% - 6px)), 1fr));
+.branch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+  font-family: var(--taste-mono);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--taste-ink-faint);
 }
-.tile {
+.branch code {
+  font: inherit;
+  color: var(--taste-ink-soft);
+}
+.branch a {
+  color: var(--taste-ink-soft);
+  text-decoration: none;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+}
+.counts .big {
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--taste-ink);
+}
+.counts .word {
+  margin-right: 10px;
+  font-size: 13px;
+  color: var(--taste-ink-soft);
+}
+.counts .of {
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  color: var(--taste-ink-faint);
+}
+.verdict {
   display: grid;
-  align-self: start;
-  align-content: start;
+  gap: 8px;
+}
+.verdict-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.verdict-btn {
+  height: 44px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--taste-ink-body);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+.verdict-btn.approve[aria-pressed="true"] {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.verdict-btn.hold[aria-pressed="true"] {
+  background: var(--taste-selected);
+  color: var(--taste-ink);
+}
+.status-line {
+  margin: 0;
+  font-family: var(--taste-mono);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--taste-ink-soft);
+}
+
+/* The taste board, as on the site: a chip per colour, the faces set in
+   themselves, the board whole, then its pieces. A tap marks a value wrong. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 12px 8px;
+}
+.swatch-btn,
+.specimen-btn,
+.board,
+.piece-btn,
+.shot,
+.clip,
+.name-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.swatch-btn {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.chip {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  border-radius: var(--taste-radius-inner);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: opacity 150ms var(--taste-ease);
+}
+.chip .n {
+  top: 4px;
+  left: 4px;
+  font-size: 12px;
+}
+.role {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--taste-ink-body);
+  overflow-wrap: anywhere;
+}
+.value {
+  min-width: 0;
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--taste-ink-faint);
+  overflow-wrap: anywhere;
+}
+[aria-pressed="true"] > .value {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink);
+}
+.swatch.is-out .chip {
+  opacity: 0.3;
+}
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 4px)), 1fr));
+  gap: 8px;
+}
+.specimen-btn {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 30px 14px 12px;
+  border-radius: var(--taste-radius-inner);
+  background: var(--taste-track);
+}
+.specimen-btn .n {
+  top: 8px;
+  left: 8px;
+  font-size: 12px;
+}
+.face {
+  min-width: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  color: var(--taste-ink);
+  overflow-wrap: anywhere;
+}
+.specimen.is-out .face {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+.board {
+  max-width: 560px;
+}
+.board img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--a, 1.333);
+  object-fit: cover;
+  border-radius: var(--taste-radius-inner);
+  background: var(--taste-ground);
+  cursor: zoom-in;
+}
+.piece {
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  max-width: 260px;
+}
+.piece-btn img {
+  display: block;
+  height: 120px;
+  width: calc(120px * var(--a, 1.333));
+  max-width: 260px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-ground);
+  cursor: zoom-in;
+}
+.piece-name {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--taste-ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A kind of asset: its label, then one rail per kind, or per shot. */
+.kind-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rail-wrap {
+  display: grid;
   gap: 8px;
   min-width: 0;
-  margin: -6px;
+}
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+.rail-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--taste-ink-body);
+}
+.arrows {
+  display: none;
+  gap: 4px;
+}
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+  color: var(--taste-ink-soft);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+/* Cards run off the edge of the card, so a thumb flicks them sideways. */
+.rail {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 16px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.rail > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* An asset card: the picture at 4:3, its number and score, what it shows,
+   then the chips. A pick sits on the picked grey; out is dimmed. */
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 216px;
   padding: 6px;
   border-radius: calc(var(--taste-radius-control) + 6px);
+  transition: background-color 150ms var(--taste-ease);
 }
-.tile.pick {
+.tile.is-pick {
   background: var(--taste-selected);
-}
-.tile.out {
-  opacity: 0.4;
 }
 .media {
   position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--taste-radius-control);
+  overflow: hidden;
+  background: var(--taste-ground);
 }
 .media img,
 .media video {
   display: block;
   width: 100%;
-  aspect-ratio: var(--a, 1.6);
-  object-fit: cover;
-  border-radius: var(--taste-radius-control);
-  background: var(--taste-ground);
+  height: 100%;
+  object-fit: contain;
 }
 .media.page img {
+  object-fit: cover;
   object-position: top;
 }
-.zoomable {
+.shot,
+.clip {
+  position: absolute;
+  inset: 0;
   cursor: zoom-in;
+}
+.clip {
+  cursor: pointer;
+}
+.clip video,
+.clip img {
+  position: absolute;
+  inset: 0;
+}
+.clip.shown img {
+  opacity: 0;
+}
+.play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-scrim);
+  color: var(--taste-ink);
+  transition: opacity 150ms var(--taste-ease);
+}
+.clip.on .play {
+  opacity: 0;
+}
+.score {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--taste-scrim);
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--taste-ink-soft);
+  pointer-events: none;
+}
+.regen-mark {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+  pointer-events: none;
+}
+.regen-mark .icon {
+  width: 14px;
+  height: 14px;
+}
+.is-regen .regen-mark {
+  display: grid;
+}
+.tile.is-out .media > :not(.n) {
+  opacity: 0.3;
+}
+.tile.is-out .meta {
+  opacity: 0.5;
 }
 /* A logo on a dark half and a light half, so a mark of either ink reads. */
 .halves {
-  position: relative;
-  display: block;
-  aspect-ratio: 1.6;
-  border-radius: var(--taste-radius-control);
+  position: absolute;
+  inset: 0;
   background: linear-gradient(90deg, var(--taste-ground) 50%, var(--taste-ink) 50%);
 }
 .media .halves img {
   position: absolute;
-  inset: 16% 12%;
+  inset: 18% 12%;
   width: 76%;
-  height: 68%;
-  aspect-ratio: auto;
+  height: 64%;
   object-fit: contain;
-  background: none;
-  border-radius: 0;
 }
 .meta {
   display: flex;
@@ -278,7 +652,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.word {
+.by {
   flex: none;
   font-family: var(--taste-mono);
   font-size: 11px;
@@ -286,158 +660,275 @@ body {
   text-transform: uppercase;
   color: var(--taste-ink);
 }
-.score {
-  flex: none;
-  margin-left: auto;
+
+/* The chips: pick, alt, out as one control, and make it again beside it. */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.seg {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+}
+.chip-btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
   font-family: var(--taste-mono);
   font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-soft);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+.seg .chip-btn {
+  flex: 1;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: transparent;
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  padding: 0;
+}
+.chip-btn[aria-pressed="true"],
+.seg .chip-btn[aria-pressed="true"] {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.tile.is-pick .seg,
+.tile.is-pick .icon-btn {
+  background: var(--taste-ground);
+}
+
+/* The copy, as the ads would set it: the brand ground, ink and face. */
+.frame {
+  position: relative;
+  border-radius: var(--taste-radius-inner);
+  background: var(--b-ground);
+  color: var(--b-ink);
+  font-family: var(--b-face);
+}
+.frame .n {
+  top: 8px;
+  left: 8px;
+  font-family: var(--taste-sans);
+  font-size: 13px;
+}
+.frame-logo img {
+  display: block;
+  height: 22px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+}
+.copy-hero {
+  display: grid;
+  gap: 2px;
+}
+.hero {
+  display: grid;
+  align-content: end;
+  gap: 12px;
+  min-height: 220px;
+  padding: 20px 20px 22px;
+}
+.hero .frame-logo {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+.tagline {
+  margin: 48px 0 0;
+  max-width: 620px;
+  font-size: 28px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.vp {
+  margin: 0;
+  max-width: 560px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--b-soft);
+  text-wrap: pretty;
+}
+.vp .rep {
+  opacity: 0.4;
+}
+.tagline.is-out,
+.vp.is-out,
+.headline.is-out .frame,
+.stat.is-out .frame {
+  opacity: 0.3;
+}
+.line-row,
+.proof-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px 0;
+}
+.line-n {
+  font-family: var(--taste-mono);
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: var(--taste-ink-faint);
 }
-
-/* The taste card, as on the site capture page: a chip per colour, an Aa
-   chip per face, then the canvas whole and its pieces. */
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  gap: 12px 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.swatches.fonts {
-  grid-template-columns: repeat(auto-fill, minmax(min(156px, calc(50% - 4px)), 1fr));
-}
-.swatch {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  min-width: 0;
-}
-.chip {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
-  margin-bottom: 6px;
-  border-radius: var(--taste-radius-inner);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-.chip .n {
-  top: 4px;
-  left: 4px;
+.line-field {
   font-size: 13px;
-  border-radius: 6px;
+  color: var(--taste-ink-soft);
 }
-.chip.type {
+.proof-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--taste-ink-body);
+}
+.proof-row.is-out .proof-text {
+  opacity: 0.3;
+}
+.headline {
   display: grid;
-  place-items: center;
-  aspect-ratio: 2;
-  background: var(--taste-track);
-  box-shadow: none;
+  gap: 8px;
+  width: 196px;
+}
+.headline-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  aspect-ratio: 4 / 5;
+  padding: 40px 16px 16px;
+}
+.headline-text {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.headline .chips,
+.stat .chips {
+  justify-content: flex-end;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 5px)), 1fr));
+  gap: 12px 10px;
+}
+.stat {
+  display: grid;
+  gap: 8px;
+}
+.stat-frame {
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  min-height: 132px;
+  padding: 36px 14px 14px;
+}
+.stat-value {
   font-size: 34px;
   line-height: 1;
-  font-weight: 400;
-  color: var(--taste-ink);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
-.role {
-  min-width: 0;
+.stat-label {
   font-size: 13px;
-  line-height: 18px;
-  color: var(--taste-ink-body);
-  overflow-wrap: anywhere;
+  line-height: 17px;
+  color: var(--b-soft);
 }
-.value {
-  min-width: 0;
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding: 18px 18px 20px;
+}
+.name-btn {
+  width: auto;
+  font-family: var(--b-face);
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--b-ink);
+  transition: opacity 150ms var(--taste-ease);
+}
+.name-btn sup {
+  margin-left: 3px;
   font-family: var(--taste-mono);
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--taste-ink-faint);
-  overflow-wrap: anywhere;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--b-soft);
 }
-.swatch.wrong .value {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.name-btn[aria-pressed="true"] {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+
+/* The end: what changed, approve or hold, the answer as it is copied. */
+.summary {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
   color: var(--taste-ink);
 }
-.swatch.wrong .chip {
-  opacity: 0.4;
-}
-.board {
-  position: relative;
-  margin-top: 4px;
-}
-.board img {
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--a, 1.333);
-  object-fit: cover;
+.answer-text {
+  margin: 0;
+  padding: 12px 14px;
   border-radius: var(--taste-radius-inner);
   background: var(--taste-ground);
-}
-.wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, calc(50% - 6px)), 1fr));
-  gap: 16px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.piece {
-  display: grid;
-  align-self: start;
-  align-content: start;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* The key copy: each line with its field. */
-.lines {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding: 10px 0;
-  border-top: 1px solid var(--taste-track);
-}
-.line:first-child {
-  border-top: 0;
-  padding-top: 0;
-}
-.field {
   font-family: var(--taste-mono);
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--taste-ink-faint);
-}
-.text {
-  max-width: 680px;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--taste-ink);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--taste-ink-soft);
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
-/* One picture full screen, its number in the corner, the ground all round.
-   Tap closes it, a swipe steps to the next. */
+/* One picture full screen, its number in the corner, the ground all round,
+   its chips under it. */
 .zoom {
   position: fixed;
   inset: 0;
   z-index: 10;
   display: grid;
-  place-items: center;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--taste-ground);
-  touch-action: none;
+}
+.zoom-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: calc(16px + env(safe-area-inset-top)) 16px 8px;
+  overflow-y: auto;
+  touch-action: pan-y;
 }
 .zoom-frame {
   position: relative;
-  width: min(100%, calc((100vh - 32px) * var(--ar, 0.5625)));
-  width: min(100%, calc((100svh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ar, 0.5625)));
+  width: min(100%, calc((100vh - 150px) * var(--ar, 0.5625)));
+  width: min(100%, calc((100svh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--ar, 0.5625)));
   aspect-ratio: var(--ar, 0.5625);
   border-radius: var(--taste-radius-inner);
   background-repeat: no-repeat;
@@ -446,21 +937,65 @@ body {
 .zoom .n {
   top: 10px;
   left: 10px;
-  font-size: 40px;
+  font-size: 30px;
 }
-/* A full page: across the screen, scrolled. */
-.zoom.tall {
+.zoom.tall .zoom-stage {
   place-items: start center;
-  overflow-y: auto;
-  touch-action: pan-y;
 }
 .zoom.tall .zoom-frame {
   width: 100%;
 }
+.zoom-bar {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.zoom-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--taste-ink-soft);
+}
+.zoom-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom-tools .chips,
+.zoom-gap {
+  flex: 1;
+}
 
 @media (hover: hover) {
-  .zoomable:hover img {
-    filter: brightness(1.06);
+  .verdict-btn:hover,
+  .arrow:hover {
+    background: var(--taste-selected);
+    color: var(--taste-ink);
+  }
+  .chip-btn:hover:not([aria-pressed="true"]) {
+    color: var(--taste-ink);
+  }
+  .branch a:hover {
+    color: var(--taste-ink);
+  }
+  .shot:hover img,
+  .board:hover img,
+  .piece-btn:hover img {
+    filter: brightness(1.08);
+  }
+}
+
+@media (hover: hover) and (min-width: 561px) {
+  .arrows {
+    display: flex;
   }
 }
 
@@ -468,9 +1003,27 @@ body {
   .card {
     padding: 20px;
   }
-  .line {
-    grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
-    gap: 16px;
+  .rail {
+    margin: 0 -20px;
+    padding: 0 20px 2px;
+    scroll-padding-inline: 20px;
+  }
+  .tile {
+    width: 248px;
+  }
+  .headline {
+    width: 220px;
+  }
+  .tagline {
+    font-size: 36px;
+  }
+  .hero {
+    min-height: 260px;
+    padding: 24px 28px 28px;
+  }
+  .hero .frame-logo {
+    top: 24px;
+    left: 28px;
   }
 }
 
@@ -524,7 +1077,8 @@ body {
     <main id="runs" class="runs"></main>
     <p id="empty" class="empty" hidden>No captures yet.</p>
     <div id="zoom" class="zoom" hidden>
-      <div class="zoom-frame"><span class="n"></span></div>
+      <div class="zoom-stage"><div class="zoom-frame"><span class="n"></span></div></div>
+      <div class="zoom-bar"></div>
     </div>
     <script type="module">
 // The phone page: the capture review page (page.js, which follows this in the
@@ -533,7 +1087,8 @@ body {
 // Nothing private is in it: it keeps a GitHub token on the device and reads
 // every branch review/<brand> of thomasp2025/capture-review through the API,
 // each one a post that npm run post -- <brand folder> --push put there.
-// Pictures and clips come as blobs, by hash, as they come near the screen.
+// Files come as blobs, by hash: the small card pictures at once, a clip on
+// its first tap, a full picture when it opens in the zoom.
 
 const REPO = "thomasp2025/capture-review";
 const PREFIX = "review/";
@@ -591,13 +1146,30 @@ async function gh(path, accept = "application/vnd.github+json") {
 }
 
 // A file of a post is a key, gh:<hash>.<ext>, until it is fetched; then an
-// object URL. Each hash is fetched once.
+// object URL. Each hash is fetched once, six at a time.
 const blobs = new Map(); // key -> Promise<url>
 const ready = new Map(); // key -> url
+let running = 0;
+const waiting = [];
+function slot(job) {
+  return new Promise((done, fail) => {
+    const go = () => {
+      running++;
+      job()
+        .then(done, fail)
+        .finally(() => {
+          running--;
+          waiting.shift()?.();
+        });
+    };
+    if (running < 6) go();
+    else waiting.push(go);
+  });
+}
 function resolve(key) {
   if (!blobs.has(key)) {
     const [, sha, ext] = key.match(/^gh:([0-9a-f]+)\.(\w+)$/) ?? [];
-    const p = gh(`git/blobs/${sha}`, RAW)
+    const p = slot(() => gh(`git/blobs/${sha}`, RAW))
       .then((r) => r.arrayBuffer())
       .then((b) => {
         const url = URL.createObjectURL(new Blob([b], { type: MIME[ext] ?? "application/octet-stream" }));
@@ -610,9 +1182,9 @@ function resolve(key) {
   return blobs.get(key);
 }
 
-// What video() in page.js calls for its src. No #t on a blob: the first
-// frame comes from a seek once the size is known. A clip is fetched when it
-// comes near the screen.
+// What arm() in page.js calls on a clip's first tap: the clip comes as a
+// blob, and plays if it is still wanted. No #t on a blob: the first frame
+// comes from a seek once the size is known.
 function source(v, src, at) {
   const set = (url) => {
     if (at > 0) v.addEventListener("loadedmetadata", () => v.currentTime < 0.01 && (v.currentTime = at), { once: true });
@@ -620,46 +1192,22 @@ function source(v, src, at) {
     if (v.dataset.wanted) play(v);
   };
   if (!src.startsWith("gh:")) return set(`${src}#t=${at.toFixed(2)}`);
-  if (ready.has(src)) return set(ready.get(src));
   v.dataset.key = src;
-  near.observe(v);
-  v.addEventListener("fetch", () => resolve(src).then(set, () => v.setAttribute("data-failed", "")), { once: true });
+  resolve(src).then(set, () => v.setAttribute("data-failed", ""));
 }
 
-// What still() in page.js calls for its src: the picture is fetched when it
-// comes within a few screens.
-const near = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      near.unobserve(e.target);
-      e.target.dispatchEvent(new Event("fetch"));
-    }
-  },
-  { rootMargin: "1600px 0px" },
-);
+// What still() in page.js calls for its src: a card picture, small, at once.
 function picture(img, src) {
   if (!src.startsWith("gh:")) {
     img.src = src;
     return;
   }
-  img.dataset.key = src;
-  if (ready.has(src)) {
-    img.src = ready.get(src);
-    return;
-  }
-  near.observe(img);
-  img.addEventListener("fetch", () => pictureNow(img), { once: true });
+  if (ready.has(src)) img.src = ready.get(src);
+  else resolve(src).then((url) => (img.src = url), () => img.setAttribute("data-failed", ""));
 }
-// The zoom asks for a picture that may not have come yet.
-function pictureNow(img) {
-  const key = img.dataset.key;
-  if (!key) return Promise.resolve(img.currentSrc || img.src);
-  return resolve(key).then((url) => {
-    if (!img.getAttribute("src")) img.src = url;
-    return url;
-  });
-}
+
+// What the zoom asks for: the full file.
+const shellUrl = (src) => (src.startsWith("gh:") ? resolve(src) : Promise.resolve(src));
 
 const STAGES = ["ready", "approved"];
 
@@ -684,6 +1232,7 @@ async function readBranch(name, sha) {
       !Number.isInteger(f.version) && "version",
       !STAGES.includes(f.stage) && "stage",
       !Date.parse(f.updated) && "updated",
+      (typeof f.counts !== "object" || !f.counts) && "counts",
       !Array.isArray(f.groups) && "groups",
       (typeof f.taste !== "object" || !f.taste || !Array.isArray(f.taste.colours) || !Array.isArray(f.taste.fonts) || !Array.isArray(f.taste.board)) && "taste",
       !Array.isArray(f.copy) && "copy",
@@ -701,8 +1250,8 @@ async function readBranch(name, sha) {
     };
     const run = {
       ...f,
-      groups: f.groups.map((g) => ({ ...g, items: (g.items ?? []).map((it) => ({ ...it, file: key(it.file) })) })),
-      taste: { ...f.taste, board: f.taste.board.map((b) => ({ ...b, file: key(b.file) })) },
+      groups: f.groups.map((g) => ({ ...g, items: (g.items ?? []).map((it) => ({ ...it, file: key(it.file), ...(it.thumb ? { thumb: key(it.thumb) } : {}) })) })),
+      taste: { ...f.taste, board: f.taste.board.map((b) => ({ ...b, file: key(b.file), ...(b.thumb ? { thumb: key(b.thumb) } : {}) })) },
     };
     if (missing.length) return { problem: { where: name, message: `missing ${missing.join(", ")}` } };
     return { run };
@@ -805,17 +1354,22 @@ field.addEventListener("input", () => {
 });
 
 // The capture review page. Reads /runs.json (npm run preview; the phone page
-// reads GitHub instead) and draws one rail per brand, newest first: a card per
-// kind of asset, then the taste card, then the copy. Every asset, colour and
-// font has a number, one series per brand, so Thomas answers in the session
-// by number: pick, alternative or out for an asset, wrong for a value, then
-// approve or hold for the brand. View only: nothing here submits.
+// reads GitHub instead) and draws each brand, newest first, top to bottom:
+// the header with approve and hold, the taste board, one rail per kind of
+// asset (screens in rails of like shots), the copy in the brand's own look,
+// and approve and hold again with the answer.
 //
-// Made for Safari on a phone: clips are muted, inline and looping, and pause
-// off screen; stills load as they come near. A tapped picture opens full
-// screen, and a swipe steps through the pictures of the brand. The list
-// reloads every 15 seconds while the page is in view and when the phone comes
-// back to it; a brand that did not change keeps its cards as they are.
+// The job: decide per asset pick, alternative or out, mark what to make
+// again, flag a wrong colour or font, then approve or hold, in two minutes.
+// The picks of capture come selected, so doing nothing agrees. Every choice
+// stays on this device; approve or hold copies the answer, which goes to the
+// Claude session by paste. Nothing is sent anywhere from here.
+//
+// Made for Safari on a phone: a clip shows its first frame and plays muted,
+// inline, looping on tap, and pauses off screen. A tapped picture opens full
+// screen with its chips; a swipe steps through its rail. The list reloads
+// every 15 seconds while the page is in view; a brand that did not change
+// keeps its cards as they are.
 
 const list = document.getElementById("runs");
 const empty = document.getElementById("empty");
@@ -833,29 +1387,43 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
+const NS = "http://www.w3.org/2000/svg";
+const ICONS = {
+  regen: '<path d="M4 12a8 8 0 0 1 13.66-5.66L20 8.5"/><path d="M20 3.5v5h-5"/><path d="M20 12a8 8 0 0 1-13.66 5.66L4 15.5"/><path d="M4 20.5v-5h5"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+};
+function icon(name) {
+  const s = document.createElementNS(NS, "svg");
+  s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("aria-hidden", "true");
+  s.setAttribute("class", "icon");
+  s.innerHTML = ICONS[name];
+  return s;
+}
+
 function ago(iso) {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
   if (m < 1) return "just now";
   if (m < 60) return `${m}m ago`;
   if (m < 60 * 24) return `${Math.round(m / 60)}h ago`;
-  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return day(iso);
 }
+const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const host = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
-// Clips play only while at least a quarter of them is on screen.
+// A clip pauses when it leaves the screen. It plays only on a tap.
 const seen = new IntersectionObserver(
   (entries) => {
-    for (const e of entries) {
-      // A clip still being fetched (the phone page) plays when it comes.
-      e.target.dataset.wanted = e.isIntersecting ? "1" : "";
-      if (e.isIntersecting) play(e.target);
-      else e.target.pause();
-    }
+    for (const e of entries) if (!e.isIntersecting && !e.target.paused) e.target.pause();
   },
-  { threshold: 0.25 },
+  { threshold: 0.1 },
 );
 
-// When the phone refuses to autoplay (Low Power Mode), the native controls
-// show, so one tap plays it. A play cut short by a pause is not a refusal.
+// When the phone refuses to play (Low Power Mode), the native controls
+// show, so one more tap plays it. A play cut short by a pause is not a refusal.
 function play(v) {
   const p = v.play();
   if (p) p.catch((e) => {
@@ -863,162 +1431,618 @@ function play(v) {
   });
 }
 
-// iOS plays inline only with muted set on the element and playsinline. #t
-// asks Safari for a frame at once, so a clip not yet in view shows a picture.
-function video(src, label, at = 0.1) {
-  const v = h("video", { "aria-label": label, muted: "", playsinline: "", loop: "", preload: "metadata" });
-  v.muted = true;
-  v.defaultMuted = true;
-  v.playsInline = true;
-  v.disablePictureInPicture = true;
-  source(v, src, at);
-  seen.observe(v);
-  return v;
-}
-
-// A still that loads as it comes near the screen.
+// A still. Small pictures (the rail cards) load at once.
 function still(src, label) {
-  const img = h("img", { alt: label, loading: "lazy", decoding: "async" });
+  const img = h("img", { alt: label, decoding: "async" });
   picture(img, src);
   return img;
 }
 
-// The address of a picture for the zoom, loaded or not.
-const wake = pictureNow;
+// The address of a full file, for the zoom.
+const urlOf = shellUrl;
 
-// The brand faces of the font chips, from Google Fonts, two letters each.
-const fontLinks = new Set();
-function brandFonts(families) {
-  const want = families.filter((f) => !fontLinks.has(f));
-  if (!want.length) return;
-  for (const f of want) fontLinks.add(f);
-  const q = want.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}`).join("&");
-  document.head.append(h("link", { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?${q}&text=Aa&display=swap` }));
+// A clip's file is fetched on its first tap.
+function arm(v, src) {
+  source(v, src, 0.1);
 }
 
-const KIND = { screen: "Screens", product: "Product", recording: "Recordings", photo: "Photos", framed: "Framed", logo: "Logo" };
+// A clip on a card: its first frame until tapped, then the clip, muted,
+// inline, looping. A tap again pauses it.
+function clip(src, thumb, label) {
+  const v = h("video", { "aria-label": label, muted: "", playsinline: "", loop: "", preload: "none" });
+  v.muted = true;
+  v.defaultMuted = true;
+  v.playsInline = true;
+  v.disablePictureInPicture = true;
+  const box = h("button", { type: "button", class: "clip", "aria-label": `Play ${label}` }, v, thumb ? still(thumb, label) : null, h("span", { class: "play" }, icon("play")));
+  v.addEventListener("playing", () => box.classList.add("on", "shown"));
+  v.addEventListener("pause", () => box.classList.remove("on"));
+  box.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!v.getAttribute("src") && !v.dataset.key) arm(v, src);
+    if (v.paused) {
+      v.dataset.wanted = "1";
+      if (v.getAttribute("src")) play(v);
+    } else {
+      v.dataset.wanted = "";
+      v.pause();
+    }
+  });
+  seen.observe(v);
+  return box;
+}
+
+// The brand faces, from Google Fonts: regular and semibold, each its own
+// request, so a face without a semibold still loads.
+const fontLinks = new Set();
+function brandFonts(families) {
+  for (const f of families) {
+    if (fontLinks.has(f)) continue;
+    fontLinks.add(f);
+    const fam = encodeURIComponent(f).replace(/%20/g, "+");
+    for (const q of [fam, `${fam}:wght@600`]) document.head.append(h("link", { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${q}&display=swap` }));
+  }
+}
+
+// The colours of the brand for the copy, by role, else by lightness.
+const probe = document.createElement("canvas").getContext("2d");
+function hex(value) {
+  probe.fillStyle = "#000";
+  probe.fillStyle = value;
+  return /^#[0-9a-f]{6}$/i.test(probe.fillStyle) ? probe.fillStyle : null;
+}
+function lum(x) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function brandLook(t) {
+  const solid = t.colours.map((c) => ({ role: c.role, hex: hex(c.value) })).filter((c) => c.hex);
+  const role = (re) => solid.find((c) => re.test(c.role))?.hex;
+  const light = t.mode === "light";
+  const byLum = [...solid].sort((a, b) => lum(a.hex) - lum(b.hex));
+  const ground = role(/^(ground|background|bg|canvas|page|base|surface)$/i) ?? (light ? byLum.at(-1)?.hex : byLum[0]?.hex) ?? "#0a0a0b";
+  const far = [...solid].sort((a, b) => Math.abs(lum(b.hex) - lum(ground)) - Math.abs(lum(a.hex) - lum(ground)))[0]?.hex;
+  const ink = role(/^(ink|text|fg|foreground|body)$/i) ?? far ?? "#f4f3f0";
+  const soft = role(/(soft|mid|muted|secondary|subtle)/i) ?? ink;
+  const accent = role(/(accent|brand|primary|highlight|cta)/i) ?? ink;
+  const face = (t.fonts.find((f) => f.role === "display") ?? t.fonts.find((f) => f.role === "sans") ?? t.fonts[0])?.family;
+  return `--b-ground:${ground};--b-ink:${ink};--b-soft:${soft};--b-accent:${accent};--b-face:${face ? `"${face}", ` : ""}var(--taste-sans)`;
+}
+
+const KIND = { screen: "Screens", product: "Product", recording: "Recordings", framed: "Framed", logo: "Logo" };
+const SHOT = { image: "UI images", section: "Sections", first: "First screens", full: "Full pages", phone: "Phone screens", "phone-full": "Phone pages", other: "Other" };
+const WORD = { pick: "Pick", alternative: "Alt", out: "Out" };
 const short = (name) => name.split(" · ")[0];
 
-// One brand: its name, then a rail of cards.
+// The answer of one brand: what Thomas changed from the post, kept on this
+// device until the next post of the brand.
+function answerModel(r) {
+  const key = `capture-answer:${r.brand}:${r.updated}`;
+  let state = { items: {}, brand: null };
+  try {
+    state = { items: {}, brand: null, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
+  } catch {}
+  const entries = new Map();
+  const listeners = new Set();
+  const m = {
+    entries,
+    get brand() {
+      return state.brand;
+    },
+    add(e) {
+      e.views = [];
+      entries.set(e.key, e);
+      return e;
+    },
+    get(e) {
+      return { ...e.posted, ...state.items[e.key] };
+    },
+    set(e, patch) {
+      const next = { ...m.get(e), ...patch };
+      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g;
+      if (same) delete state.items[e.key];
+      else state.items[e.key] = next;
+      save();
+      for (const f of e.views) f();
+      for (const f of listeners) f(true);
+    },
+    setBrand(v) {
+      state.brand = state.brand === v ? null : v;
+      save();
+      for (const f of listeners) f(false);
+    },
+    on(f) {
+      listeners.add(f);
+    },
+  };
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify(state));
+    } catch {}
+  }
+  return m;
+}
+
+// The changes, as words: for the bottom line and the answer.
+function changes(m) {
+  const out = { pick: [], alternative: [], out: [], keep: [], regenerate: [], wrong: [], right: [] };
+  for (const e of m.entries.values()) {
+    const s = m.get(e);
+    if ((s.v ?? null) !== (e.posted.v ?? null)) {
+      if (e.type === "asset") out[s.v].push(e);
+      else if (e.type === "value") out[s.v === "wrong" ? "wrong" : "right"].push(e);
+      else out[s.v === "out" ? "out" : "keep"].push(e);
+    }
+    if (!!s.g !== !!e.posted.g && s.g) out.regenerate.push(e);
+  }
+  return out;
+}
+const COUNT_WORDS = [
+  ["pick", "new pick", "new picks"],
+  ["alternative", "to alternative", "to alternative"],
+  ["out", "out", "out"],
+  ["keep", "back in", "back in"],
+  ["regenerate", "to make again", "to make again"],
+  ["wrong", "wrong", "wrong"],
+  ["right", "right again", "right again"],
+];
+function summary(m) {
+  const c = changes(m);
+  const parts = COUNT_WORDS.filter(([k]) => c[k].length).map(([k, one, many]) => `${c[k].length} ${c[k].length === 1 ? one : many}`);
+  return parts.length ? parts.join(" · ") : "No changes: the picks of capture stand";
+}
+function answerText(r, m) {
+  const c = changes(m);
+  const name = (e) => `${e.n} ${e.name}`;
+  const lines = [`Capture review: ${r.name}, ${r.brand} v${r.version}, posted ${r.updated}`];
+  lines.push(m.brand === "approve" ? "Approve" : m.brand === "hold" ? "Hold" : "No verdict yet");
+  const rows = [
+    ["pick", "Pick"],
+    ["alternative", "Alternative"],
+    ["out", "Out"],
+    ["keep", "Back in"],
+    ["regenerate", "Regenerate"],
+    ["wrong", "Wrong"],
+    ["right", "Right after all"],
+  ];
+  let any = false;
+  for (const [k, word] of rows) {
+    if (!c[k].length) continue;
+    any = true;
+    lines.push(`${word}: ${c[k].map(name).join(", ")}`);
+  }
+  if (!any) lines.push("No changes: the picks of capture stand.");
+  return lines.join("\n");
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {}
+  const ta = h("textarea", { readonly: "", style: "position:fixed;top:0;left:0;opacity:0" });
+  ta.value = text;
+  document.body.append(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {}
+  ta.remove();
+  return ok;
+}
+
+// One brand.
 function reviewCard(r) {
-  const pics = []; // every zoomable picture of the brand, in page order
-  const zoomable = (img, w, hh, n) => {
-    img.dataset.w = String(w);
-    img.dataset.h = String(hh);
-    if (n != null) img.dataset.n = String(n);
-    pics.push(img);
-    return img;
+  const m = answerModel(r);
+
+  // The chips of an asset: pick, alternative, out, and make it again.
+  const assetChips = (e) => {
+    const seg = ["pick", "alternative", "out"].map((v) =>
+      h("button", { type: "button", class: "chip-btn", "data-v": v, "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { v })) }, WORD[v]),
+    );
+    const regen = h(
+      "button",
+      { type: "button", class: "chip-btn icon-btn", title: "Make it again", "aria-label": "Make it again", "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { g: !m.get(e).g })) },
+      icon("regen"),
+    );
+    const sync = () => {
+      const s = m.get(e);
+      for (const b of seg) b.setAttribute("aria-pressed", String(b.dataset.v === s.v));
+      regen.setAttribute("aria-pressed", String(!!s.g));
+    };
+    e.views.push(sync);
+    sync();
+    return h("div", { class: "chips" }, h("div", { class: "seg" }, ...seg), regen);
+  };
+  // The same chips in the zoom: gone with the zoom.
+  const zoomChips = (e) => {
+    const before = e.views.length;
+    const el = assetChips(e);
+    for (const f of e.views.slice(before)) f.zoom = true;
+    return el;
+  };
+  // The chips of a line of copy: out, and write it again.
+  const copyChips = (e) => {
+    const out = h("button", { type: "button", class: "chip-btn", "aria-pressed": "false", onclick: () => m.set(e, { v: m.get(e).v === "out" ? undefined : "out" }) }, "Out");
+    const regen = h(
+      "button",
+      { type: "button", class: "chip-btn icon-btn", title: "Write it again", "aria-label": "Write it again", "aria-pressed": "false", onclick: () => m.set(e, { g: !m.get(e).g }) },
+      icon("regen"),
+    );
+    const sync = () => {
+      const s = m.get(e);
+      out.setAttribute("aria-pressed", String(s.v === "out"));
+      regen.setAttribute("aria-pressed", String(!!s.g));
+    };
+    e.views.push(sync);
+    sync();
+    return h("div", { class: "chips" }, out, regen);
+  };
+  // A card follows its answer: the picked grey, dimmed when out.
+  const follow = (el, e) => {
+    const sync = () => {
+      const s = m.get(e);
+      el.classList.toggle("is-pick", s.v === "pick");
+      el.classList.toggle("is-out", s.v === "out" || s.v === "wrong");
+      el.classList.toggle("is-regen", !!s.g);
+    };
+    e.views.push(sync);
+    sync();
+    return el;
   };
 
-  const tile = (it, kind) => {
-    const label = `${it.n} ${it.id}`;
-    const clip = /\.mp4(\?|$)/i.test(it.file);
-    const page = !clip && kind !== "logo" && it.h > 2 * it.w;
-    let media;
-    if (clip) media = video(it.file, label);
-    else if (kind === "logo") media = h("span", { class: "halves" }, still(it.file, label));
-    else media = zoomable(still(it.file, label), it.w, it.h, it.n);
-    const word = it.verdict === "out" ? "out" : it.by ? "your pick" : it.verdict === "pick" ? "pick" : "";
-    return h(
-      "li",
-      { class: `tile ${it.verdict}`, title: it.note },
+  // --- The header.
+  const logos = r.groups.find((g) => g.kind === "logo")?.items ?? [];
+  const mark = logos.find((i) => i.id === "wordmark") ?? logos.find((i) => i.id === "header") ?? logos.find((i) => i.verdict === "pick") ?? logos[0];
+  const logoPick = logos.find((i) => i.verdict === "pick") ?? mark;
+  const look = brandLook(r.taste);
+  const verdictBars = [];
+  const verdictBar = () => {
+    const buttons = ["approve", "hold"].map((v) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: `verdict-btn ${v}`,
+          "aria-pressed": "false",
+          onclick: async () => {
+            m.setBrand(v);
+            if (m.brand) await copyAnswer();
+          },
+        },
+        v === "approve" ? "Approve" : "Hold",
+      ),
+    );
+    const status = h("p", { class: "status-line", hidden: "" });
+    const el = h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...buttons), status);
+    verdictBars.push({ buttons, status });
+    return el;
+  };
+  let copied = false;
+  const say = (text) => {
+    for (const b of verdictBars) {
+      b.status.textContent = text;
+      b.status.hidden = !text;
+    }
+  };
+  async function copyAnswer() {
+    const ok = await copyText(answerText(r, m));
+    copied = ok;
+    say(ok ? "Answer copied. Paste it in the Claude session." : "Copy did not work: select the answer below and copy it.");
+    answerBox.hidden = false;
+  }
+  const pressVerdicts = () => {
+    for (const b of verdictBars) for (const btn of b.buttons) btn.setAttribute("aria-pressed", String(btn.classList.contains(m.brand ?? "-")));
+  };
+  m.on((changed) => {
+    pressVerdicts();
+    sumLine.textContent = summary(m);
+    answerPre.textContent = answerText(r, m);
+    if (changed && copied) {
+      copied = false;
+      say(m.brand ? "Changed since the copy: tap the verdict again." : "");
+    }
+    if (!m.brand && !changed) say("");
+  });
+
+  const c = r.counts;
+  const head = h(
+    "header",
+    { class: "card brand-head" },
+    h(
+      "div",
+      { class: "brand-id" },
+      mark ? h("span", { class: "wordmark", style: look }, still(mark.file, `${r.name} ${mark.id}`)) : null,
       h(
         "div",
-        { class: `media${!clip && kind !== "logo" ? " zoomable" : ""}${page ? " page" : ""}`, style: kind === "logo" ? null : `--a:${page ? 0.5 : it.w / it.h}` },
-        media,
-        h("span", { class: "n" }, String(it.n)),
+        { class: "brand-name" },
+        h("h2", { class: "name" }, r.name),
+        h(
+          "p",
+          { class: "branch" },
+          h("code", {}, `${r.brand} v${r.version}`),
+          r.capturedAt ? h("span", {}, `captured ${day(r.capturedAt)}`) : null,
+          r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, host(r.url)) : null,
+          h("time", { datetime: r.updated, title: new Date(r.updated).toLocaleString() }, `posted ${ago(r.updated)}`),
+        ),
       ),
-      h(
-        "p",
-        { class: "meta" },
-        h("span", { class: "id" }, it.id),
-        word ? h("span", { class: "word" }, word) : null,
-        typeof it.score === "number" ? h("span", { class: "score" }, it.score.toFixed(2)) : null,
-      ),
+    ),
+    h(
+      "p",
+      { class: "counts" },
+      h("span", { class: "big" }, String(c.passed)),
+      h("span", { class: "word" }, "passed"),
+      h("span", { class: "big" }, String(c.kept)),
+      h("span", { class: "word" }, "kept"),
+      h("span", { class: "of" }, `of ${c.scored} scored`),
+    ),
+    verdictBar(),
+  );
+
+  // --- A rail of cards, with arrows where a mouse can use them.
+  const rail = (title, count, cells, extra = null) => {
+    const ol = h("ol", { class: "rail" }, ...cells);
+    const step = (dir) => ol.scrollBy({ left: dir * ol.clientWidth * 0.8, behavior: "smooth" });
+    return h(
+      "section",
+      { class: "rail-wrap" },
+      title
+        ? h(
+            "div",
+            { class: "rail-head" },
+            h("h4", { class: "rail-title" }, title, count ? h("span", { class: "count" }, count) : null),
+            h(
+              "span",
+              { class: "arrows" },
+              h("button", { type: "button", class: "arrow", "aria-label": "Back", onclick: () => step(-1) }, icon("left")),
+              h("button", { type: "button", class: "arrow", "aria-label": "On", onclick: () => step(1) }, icon("right")),
+            ),
+          )
+        : null,
+      extra,
+      ol,
     );
   };
 
-  const kinds = r.groups.map((g) =>
-    h(
-      "article",
-      { class: "card" },
-      h("h3", { class: "label" }, KIND[g.kind] ?? g.kind),
-      g.gap ? h("p", { class: "gap" }, g.gap) : null,
-      g.items.length ? h("ol", { class: `grid kind-${g.kind}` }, ...g.items.map((it) => tile(it, g.kind))) : null,
-    ),
-  );
-
-  // The taste card, as on the site capture page: the swatches, the Aa
-  // chips, the canvas whole, then its pieces.
+  // --- The taste board, as on the site: swatches, the faces, the board.
   const t = r.taste;
   brandFonts(t.fonts.map((f) => f.family));
-  const swatch = (c) =>
-    h(
-      "li",
-      { class: `swatch${c.verdict ? ` ${c.verdict}` : ""}`, title: `${c.role} ${c.value}` },
-      h("span", { class: "chip", style: `background:${c.value}` }, h("span", { class: "n" }, String(c.n))),
-      h("span", { class: "role" }, c.role),
-      h("span", { class: "value" }, c.verdict ? c.verdict : c.value),
+  const swatch = (col) => {
+    const e = m.add({ key: `c:${col.role}`, n: col.n, type: "value", name: `${col.role} ${col.value}`, posted: { v: col.verdict } });
+    const value = h("span", { class: "value" }, col.value);
+    const btn = h(
+      "button",
+      { type: "button", class: "swatch-btn", "aria-pressed": "false", title: "Tap if this colour is wrong", onclick: () => m.set(e, { v: m.get(e).v === "wrong" ? undefined : "wrong" }) },
+      h("span", { class: "chip", style: `background:${col.value}` }, h("span", { class: "n" }, String(col.n))),
+      h("span", { class: "role" }, col.role),
+      value,
     );
-  const face = (f) =>
-    h(
-      "li",
-      { class: `swatch font${f.verdict ? ` ${f.verdict}` : ""}`, title: f.site ? `${f.role}: ${f.site.join(", ")} on the site, ${f.family} in the ads` : `${f.role}: ${f.family}` },
-      h("span", { class: "chip type", style: `font-family:"${f.family}", var(--taste-sans)` }, "Aa", h("span", { class: "n" }, String(f.n))),
-      h("span", { class: "role" }, f.family),
-      h("span", { class: "value" }, f.verdict ? f.verdict : f.site ? f.site.join(", ") : f.role),
+    e.views.push(() => {
+      const wrong = m.get(e).v === "wrong";
+      value.textContent = wrong ? "wrong" : col.value;
+      btn.setAttribute("aria-pressed", String(wrong));
+    });
+    return follow(h("li", { class: "swatch" }, btn), e);
+  };
+  const face = (f) => {
+    const e = m.add({ key: `f:${f.role}`, n: f.n, type: "value", name: `${f.role} ${f.family}`, posted: { v: f.verdict } });
+    const said = f.site ? `${f.role} · site ${f.site.join(", ")}` : f.role;
+    const meta = h("span", { class: "value" }, said);
+    const btn = h(
+      "button",
+      { type: "button", class: "specimen-btn", "aria-pressed": "false", title: "Tap if this face is wrong", onclick: () => m.set(e, { v: m.get(e).v === "wrong" ? undefined : "wrong" }) },
+      h("span", { class: "n" }, String(f.n)),
+      h("span", { class: "face", style: `font-family:"${f.family}", var(--taste-sans)` }, f.family),
+      meta,
     );
+    e.views.push(() => {
+      const wrong = m.get(e).v === "wrong";
+      meta.textContent = wrong ? "wrong" : said;
+      btn.setAttribute("aria-pressed", String(wrong));
+    });
+    return follow(h("li", { class: "specimen" }, btn), e);
+  };
   const [whole, ...pieces] = t.board;
+  const boardZoom = t.board.map((b) => ({ file: b.file, w: b.w, h: b.h, label: b.name }));
   const taste = h(
-    "article",
+    "section",
     { class: "card taste" },
     h("h3", { class: "label" }, "Taste"),
     t.colours.length ? h("ol", { class: "swatches" }, ...t.colours.map(swatch)) : null,
-    t.fonts.length ? h("ol", { class: "swatches fonts" }, ...t.fonts.map(face)) : null,
-    whole ? h("div", { class: "board zoomable", style: `--a:${whole.w / whole.h}` }, zoomable(still(whole.file, whole.name), whole.w, whole.h)) : null,
-    pieces.length
+    t.fonts.length ? h("ol", { class: "specimens" }, ...t.fonts.map(face)) : null,
+    whole
       ? h(
-          "ol",
-          { class: "wall" },
-          ...pieces.map((p) =>
+          "button",
+          { type: "button", class: "board", style: `--a:${whole.w / whole.h}`, "aria-label": "The taste board, whole", onclick: () => zoom.open(boardZoom, 0) },
+          still(whole.file, whole.name),
+        )
+      : null,
+    pieces.length
+      ? rail(
+          null,
+          null,
+          pieces.map((p, i) =>
             h(
               "li",
-              { class: "piece", title: p.name },
-              h("div", { class: "media zoomable", style: `--a:${p.w / p.h}` }, zoomable(still(p.file, p.name), p.w, p.h)),
-              h("p", { class: "meta" }, h("span", { class: "id" }, short(p.name))),
+              { class: "piece" },
+              h("button", { type: "button", class: "piece-btn", style: `--a:${p.w / p.h}`, onclick: () => zoom.open(boardZoom, i + 1) }, still(p.thumb ?? p.file, p.name)),
+              h("span", { class: "piece-name" }, short(p.name)),
             ),
           ),
         )
       : null,
   );
 
-  const copy = r.copy.length
-    ? h(
-        "article",
-        { class: "card copy" },
-        h("h3", { class: "label" }, "Copy"),
-        h("ol", { class: "lines" }, ...r.copy.map((l) => h("li", { class: "line" }, h("span", { class: "field" }, l.field), h("span", { class: "text" }, l.text)))),
+  // --- The assets, one card per kind, one rail per kind (per shot for screens).
+  const tile = (it, kind, zoomList) => {
+    const e = m.add({ key: `a:${kind}:${it.id}`, n: it.n, type: "asset", name: it.label ? `${it.id} (${it.label})` : it.id, posted: { v: it.verdict, g: it.regenerate } });
+    const label = `${it.n} ${it.id}`;
+    const isClip = /\.mp4(\?|$)/i.test(it.file);
+    const page = it.h > 2.5 * it.w;
+    let media;
+    if (isClip) media = clip(it.file, it.thumb, label);
+    else if (kind === "logo") media = h("span", { class: "halves" }, still(it.file, label));
+    else {
+      const at = zoomList.length;
+      zoomList.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e });
+      media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zoomList, at, zoomChips) }, still(it.thumb ?? it.file, label));
+    }
+    return follow(
+      h(
+        "li",
+        { class: "tile", title: it.note ?? "" },
+        h(
+          "div",
+          { class: `media${page ? " page" : ""}${kind === "logo" ? " logo" : ""}` },
+          media,
+          h("span", { class: "n" }, String(it.n)),
+          typeof it.score === "number" ? h("span", { class: "score" }, it.score.toFixed(2)) : null,
+          h("span", { class: "regen-mark" }, icon("regen")),
+        ),
+        h("p", { class: "meta" }, h("span", { class: "id" }, it.label ?? it.id), it.by ? h("span", { class: "by" }, "yours") : null),
+        assetChips(e),
+      ),
+      e,
+    );
+  };
+  const kinds = [];
+  for (const kind of ["screen", "product", "recording", "framed", "logo"]) {
+    const gs = r.groups.filter((g) => g.kind === kind);
+    if (!gs.length) continue;
+    const total = gs.reduce((s, g) => s + g.items.length, 0);
+    const picks = gs.reduce((s, g) => s + g.items.filter((i) => i.verdict === "pick").length, 0);
+    const rails = gs.map((g) => {
+      const zl = [];
+      const cells = g.items.map((it) => tile(it, kind, zl));
+      const p = g.items.filter((i) => i.verdict === "pick").length;
+      const title = g.shot ? SHOT[g.shot] : null;
+      return rail(title, title ? `${g.items.length}${p ? ` · ${p} picked` : ""}` : null, cells, g.gap ? h("p", { class: "gap" }, g.gap) : null);
+    });
+    kinds.push(
+      h(
+        "section",
+        { class: `card kind kind-${kind}` },
+        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`)),
+        ...rails,
+      ),
+    );
+  }
+
+  // --- The copy, set as the ads would set it: the brand ground, ink and face.
+  const lines = r.copy.map((l) =>
+    m.add({ key: `t:${l.n}`, n: l.n, type: "copy", line: l, name: `${l.field} "${l.text.length > 48 ? `${l.text.slice(0, 46)}…` : l.text}"`, posted: { v: l.verdict, g: l.regenerate } }),
+  );
+  const of = (field) => lines.filter((e) => e.line.field === field);
+  const logoMark = () => (logoPick ? h("span", { class: "frame-logo" }, still(logoPick.file, `${r.name} logo`)) : null);
+  const lineRow = (e, word) => follow(h("div", { class: "line-row" }, h("span", { class: "line-n" }, String(e.n)), h("span", { class: "line-field" }, word), copyChips(e)), e);
+  const [tag] = of("tagline");
+  const [vp] = of("value prop");
+  // The value prop often opens with the tagline: that part is faint.
+  const vpText = (() => {
+    if (!vp) return null;
+    const v = vp.line.text;
+    const tt = tag?.line.text.replace(/[.\s]+$/, "") ?? "";
+    if (tt && v.toLowerCase().startsWith(tt.toLowerCase())) return [h("span", { class: "rep" }, v.slice(0, tt.length)), v.slice(tt.length)];
+    return [v];
+  })();
+  const hero =
+    tag || vp
+      ? h(
+          "div",
+          { class: "copy-hero" },
+          h(
+            "div",
+            { class: "frame hero" },
+            logoMark(),
+            tag ? follow(h("p", { class: "tagline" }, tag.line.text), tag) : null,
+            vp ? follow(h("p", { class: "vp" }, ...vpText), vp) : null,
+          ),
+          tag ? lineRow(tag, "Tagline") : null,
+          vp ? lineRow(vp, "Value prop") : null,
+        )
+      : null;
+  const phrases = of("phrase");
+  const headlines = phrases.length
+    ? rail(
+        "Headlines",
+        String(phrases.length),
+        phrases.map((e) =>
+          follow(
+            h(
+              "li",
+              { class: "headline" },
+              h("div", { class: "frame headline-frame" }, h("span", { class: "n" }, String(e.n)), h("p", { class: "headline-text" }, e.line.text), logoMark()),
+              copyChips(e),
+            ),
+            e,
+          ),
+        ),
       )
     : null;
+  const stats = of("stat");
+  const fmt = (s) => `${s.value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: s.unit === "x" && Number.isInteger(s.value) ? 1 : 0 })}${s.unit ?? ""}`;
+  const statGrid = stats.length
+    ? h(
+        "section",
+        { class: "rail-wrap" },
+        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "Proof", h("span", { class: "count" }, String(stats.length)))),
+        h(
+          "ol",
+          { class: "stats" },
+          ...stats.map((e) =>
+            follow(
+              h(
+                "li",
+                { class: "stat", title: e.line.text },
+                h("div", { class: "frame stat-frame" }, h("span", { class: "n" }, String(e.n)), h("span", { class: "stat-value" }, fmt(e.line.stat)), h("span", { class: "stat-label" }, e.line.stat.label)),
+                copyChips(e),
+              ),
+              e,
+            ),
+          ),
+        ),
+      )
+    : null;
+  const customers = of("customer");
+  const wall = customers.length
+    ? h(
+        "section",
+        { class: "rail-wrap" },
+        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "Customers", h("span", { class: "count" }, String(customers.length)))),
+        h(
+          "div",
+          { class: "frame names" },
+          ...customers.map((e) => {
+            const b = h("button", { type: "button", class: "name-btn", "aria-pressed": "false", onclick: () => m.set(e, { v: m.get(e).v === "out" ? undefined : "out" }) }, e.line.text, h("sup", {}, String(e.n)));
+            e.views.push(() => b.setAttribute("aria-pressed", String(m.get(e).v === "out")));
+            return follow(b, e);
+          }),
+        ),
+      )
+    : null;
+  const other = of("proof");
+  const otherRows = other.length
+    ? h(
+        "section",
+        { class: "rail-wrap" },
+        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "More proof", h("span", { class: "count" }, String(other.length)))),
+        ...other.map((e) => follow(h("div", { class: "proof-row" }, h("span", { class: "line-n" }, String(e.n)), h("p", { class: "proof-text" }, e.line.text), copyChips(e)), e)),
+      )
+    : null;
+  const copy = lines.length ? h("section", { class: "card copy", style: look }, h("h3", { class: "label" }, "Copy"), hero, headlines, statGrid, wall, otherRows) : null;
 
-  const el = h(
-    "section",
-    { class: "review" },
-    h(
-      "header",
-      { class: "review-head" },
-      h("h2", { class: "name" }, r.name),
-      h("p", { class: "branch" }, h("code", {}, `${r.brand} v${r.version}`), h("time", { datetime: r.updated, title: new Date(r.updated).toLocaleString() }, ago(r.updated))),
-    ),
-    ...kinds,
-    taste,
-    copy,
-  );
-  el.addEventListener("click", (e) => {
-    const img = e.target.closest(".zoomable")?.querySelector("img");
-    if (img) zoom.open(pics, pics.indexOf(img));
-  });
-  return el;
+  // --- The end: what changed, approve or hold again, the answer.
+  const sumLine = h("p", { class: "summary" }, summary(m));
+  const answerPre = h("pre", { class: "answer-text" }, answerText(r, m));
+  const answerBox = h("div", { class: "answer", hidden: "" }, answerPre);
+  const foot = h("section", { class: "card brand-foot" }, sumLine, verdictBar(), answerBox);
+
+  for (const e of m.entries.values()) for (const f of e.views) f();
+  pressVerdicts();
+  if (m.brand) say("Tap the verdict again to copy the answer.");
+
+  return h("article", { class: "review" }, head, taste, ...kinds, copy, foot);
 }
 
 function problemCard(p) {
@@ -1030,45 +2054,62 @@ function problemCard(p) {
   );
 }
 
-// One picture full screen, its number in the corner. A full page runs
-// across the screen and scrolls. Tap closes; a swipe steps.
+// One picture full screen, its number in the corner and, for an asset, its
+// chips under it. A full page runs across the screen and scrolls. A swipe or
+// an arrow key steps through its rail; a tap on the picture or Escape closes.
 const zoom = (() => {
   const el = document.getElementById("zoom");
+  const stage = el.querySelector(".zoom-stage");
   const frame = el.querySelector(".zoom-frame");
   const num = el.querySelector(".n");
+  const bar = el.querySelector(".zoom-bar");
   let cur = null;
   let startX = 0;
   let swiped = false;
+  const unhook = () => {
+    if (cur) for (const it of cur.list) if (it.e) it.e.views = it.e.views.filter((f) => !f.zoom);
+  };
   const show = (i) => {
+    unhook();
     const n = cur.list.length;
     const at = (cur.i = (i + n) % n);
-    const img = cur.list[at];
-    const w = Number(img.dataset.w);
-    const hh = Number(img.dataset.h);
-    el.classList.toggle("tall", hh > 2 * w);
-    el.scrollTop = 0;
-    frame.style.setProperty("--ar", String(w / hh || 1.6));
+    const it = cur.list[at];
+    el.classList.toggle("tall", it.h > 2 * it.w);
+    stage.scrollTop = 0;
+    frame.style.setProperty("--ar", String(it.w / it.h || 1.6));
     frame.style.backgroundImage = "";
-    wake(img).then((url) => {
+    urlOf(it.file).then((url) => {
       if (cur && cur.i === at && url) frame.style.backgroundImage = `url("${url}")`;
     });
-    num.textContent = img.dataset.n ?? "";
-    num.hidden = !img.dataset.n;
+    num.textContent = it.n ? String(it.n) : "";
+    num.hidden = !it.n;
+    bar.replaceChildren(
+      h("p", { class: "zoom-label" }, h("span", { class: "id" }, it.label), n > 1 ? h("span", { class: "count" }, `${at + 1} / ${n}`) : null),
+      h(
+        "div",
+        { class: "zoom-tools" },
+        n > 1 ? h("button", { type: "button", class: "arrow", "aria-label": "Back", onclick: () => show(cur.i - 1) }, icon("left")) : null,
+        it.e ? cur.chips(it.e) : h("span", { class: "zoom-gap" }),
+        n > 1 ? h("button", { type: "button", class: "arrow", "aria-label": "On", onclick: () => show(cur.i + 1) }, icon("right")) : null,
+        h("button", { type: "button", class: "arrow", "aria-label": "Close", onclick: close }, icon("close")),
+      ),
+    );
   };
   const close = () => {
+    unhook();
     el.hidden = true;
     document.documentElement.style.overflow = "";
     cur = null;
   };
-  el.addEventListener("click", () => {
+  stage.addEventListener("click", () => {
     if (swiped) swiped = false;
     else close();
   });
-  el.addEventListener("touchstart", (e) => {
+  stage.addEventListener("touchstart", (e) => {
     startX = e.touches[0].clientX;
     swiped = false;
   }, { passive: true });
-  el.addEventListener("touchend", (e) => {
+  stage.addEventListener("touchend", (e) => {
     const dx = e.changedTouches[0].clientX - startX;
     if (cur && Math.abs(dx) > 40) {
       swiped = true;
@@ -1083,12 +2124,12 @@ const zoom = (() => {
     else if (e.key === "ArrowLeft") show(cur.i - 1);
   });
   return {
-    open(all, i) {
-      if (i < 0) return;
-      cur = { list: all, i };
-      show(i);
+    open(all, i, chips) {
+      if (i < 0 || !all.length) return;
+      cur = { list: all, i, chips: chips ?? (() => null) };
       el.hidden = false;
       document.documentElement.style.overflow = "hidden";
+      show(i);
     },
   };
 })();
@@ -1133,9 +2174,9 @@ async function load() {
   return shellLoad();
 }
 
-// Keeps "18m ago" true without a reload.
+// Keeps "posted 18m ago" true without a reload.
 function tick() {
-  for (const t of list.querySelectorAll("time")) t.textContent = ago(t.getAttribute("datetime"));
+  for (const t of list.querySelectorAll("time")) t.textContent = `posted ${ago(t.getAttribute("datetime"))}`;
 }
 
 load();

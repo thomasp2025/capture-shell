@@ -1306,8 +1306,8 @@ ol {
   background: var(--taste-selected);
   color: var(--taste-ink);
 }
-.going-right .stamp-pick,
-.going-left .stamp-out,
+.going-left .stamp-pick,
+.going-right .stamp-out,
 .going-up .stamp-reshoot {
   opacity: 1;
 }
@@ -3769,13 +3769,13 @@ const note = (() => {
 
 // The swipe: the review starts here. Each kind of asset in turn, one card at
 // a time, full screen, and only that card: the next is loaded out of sight.
-// Right picks, left is out, up reshoots with a note said while the card stays
+// Left picks, right is out, up reshoots with a note said while the card stays
 // in view. Undo and redo at the top right step back and on again. A tap
 // opens a picture whole or plays a clip. A deck ends on what was decided.
 // Then the colors, the faces, the copy and the statistics, each lined up on
 // one screen, and the board after the last.
 const DECK = {
-  asset: { left: "Out", up: "Reshoot", right: "Pick", icon: "regen", ask: "What should the next try fix?", do: { left: { v: "out", g: false }, right: { v: "pick", g: false }, up: { g: true } } },
+  asset: { left: "Pick", up: "Reshoot", right: "Out", icon: "regen", ask: "What should the next try fix?", do: { left: { v: "pick", g: false }, right: { v: "out", g: false }, up: { g: true } } },
 };
 const deck = (() => {
   const zoomEl = document.getElementById("zoom");
@@ -3868,8 +3868,8 @@ const deck = (() => {
         f.media,
         h("span", { class: "n" }, String(x.e.n)),
         typeof f.score === "number" ? h("span", { class: "score" }, f.score.toFixed(2)) : null,
-        h("span", { class: "stamp stamp-pick" }, W.right),
-        h("span", { class: "stamp stamp-out" }, W.left),
+        h("span", { class: "stamp stamp-pick" }, W.left),
+        h("span", { class: "stamp stamp-out" }, W.right),
         h("span", { class: "stamp stamp-reshoot" }, W.up),
       ),
       h(
@@ -3959,7 +3959,7 @@ const deck = (() => {
     const live = card(list[cur.i]);
     stage.append(live);
     drag(live);
-    tools.replaceChildren(button("out", W.left, "close", "left"), button("reshoot", W.up, W.icon, "up"), button("pick", W.right, "check", "right"));
+    tools.replaceChildren(button("pick", W.left, "check", "left"), button("reshoot", W.up, W.icon, "up"), button("out", W.right, "close", "right"));
     preload(list[cur.i + 1] ?? cur.s.decks[cur.d + 1]?.items?.[0]);
   }
 
@@ -4106,8 +4106,8 @@ const deck = (() => {
     const words = () => {
       const k = (v) => Math.max(0, Math.min(1, v / 90));
       const up = -dy > Math.abs(dx);
-      cardEl.style.setProperty("--pick", String(up ? 0 : k(dx)));
-      cardEl.style.setProperty("--out", String(up ? 0 : k(-dx)));
+      cardEl.style.setProperty("--pick", String(up ? 0 : k(-dx)));
+      cardEl.style.setProperty("--out", String(up ? 0 : k(dx)));
       cardEl.style.setProperty("--reshoot", String(up ? k(-dy) : 0));
     };
     const back = () => {

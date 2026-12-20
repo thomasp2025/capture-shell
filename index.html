@@ -26,6 +26,7 @@
     <style>
 :root {
   --taste-ground: #0a0a0b;
+  --taste-black: #000000;
   --taste-panel: #131315;
   --taste-track: #1b1b1e;
   --taste-selected: #26262a;
@@ -201,7 +202,7 @@ ol {
   pointer-events: none;
 }
 
-/* The brand's wordmark on its own ground, at the top right of the board;
+/* The brand's wordmark on its own ground, at the top left of the board;
    its name where it has no wordmark. */
 .wordmark {
   flex: none;
@@ -239,23 +240,61 @@ ol {
   display: grid;
   gap: 8px;
 }
+/* The foot of the board: approve (white) and hold, the same size, then the
+   swipe, smaller and black. */
 .verdict-row {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
   gap: 8px;
 }
-.swipe-again {
+.verdict-row .approve,
+.verdict-row .hold {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  height: 52px;
+  font-size: 16px;
+}
+.verdict-row .approve .icon,
+.verdict-row .hold .icon {
+  display: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.verdict-row [aria-pressed="true"] .icon {
+  display: block;
+}
+.verdict-btn.approve {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.verdict-btn.swipe-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--taste-black);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-size: 13px;
   white-space: nowrap;
 }
 .swipe-again .icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 559px) {
+  .swipe-again .icon,
+  .sw-tail:not(.is-left) {
+    display: none;
+  }
 }
 .verdict-btn {
   height: 44px;
@@ -266,10 +305,6 @@ ol {
   font-weight: 500;
   color: var(--taste-ink-body);
   transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
-}
-.verdict-btn.approve[aria-pressed="true"] {
-  background: var(--taste-ink);
-  color: var(--taste-ground);
 }
 .verdict-btn.hold[aria-pressed="true"] {
   background: var(--taste-selected);
@@ -963,15 +998,15 @@ ol {
 .board {
   gap: 22px;
 }
-/* The head of the board stays at the top while the board scrolls: undo,
-   redo and the wordmark on the right. */
+/* The head of the board stays at the top while the board scrolls: the
+   wordmark and the site link on the left; undo and redo on the right. */
 .board-head {
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
   margin: -16px -16px 0;
   padding: 16px 16px 12px;
@@ -983,8 +1018,24 @@ ol {
   align-items: center;
   gap: 6px;
 }
-.board-tools .wordmark {
-  margin-left: 6px;
+.board-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.site-link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--taste-ink-body);
+  text-decoration: underline;
+  text-decoration-color: var(--taste-ink-faint);
+  text-underline-offset: 3px;
+  transition: color 150ms var(--taste-ease), text-decoration-color 150ms var(--taste-ease);
 }
 .board-body {
   display: grid;
@@ -1728,6 +1779,18 @@ ol {
   .arrow:hover {
     background: var(--taste-selected);
     color: var(--taste-ink);
+  }
+  .verdict-btn.approve:hover {
+    background: color-mix(in srgb, var(--taste-ink) 90%, var(--taste-ground));
+    color: var(--taste-ground);
+  }
+  .verdict-btn.swipe-again:hover {
+    background: var(--taste-black);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+  .site-link:hover {
+    color: var(--taste-ink);
+    text-decoration-color: var(--taste-ink-soft);
   }
   .chip-btn:hover:not([aria-pressed="true"]) {
     color: var(--taste-ink);
@@ -2723,12 +2786,13 @@ function reviewCard(r) {
     for (const f of e.views.slice(before)) f.zoom = true;
     return el;
   };
-  // --- The brand's wordmark, for the top right of the board.
+  // --- The brand's wordmark, for the top left of the board.
   const logos = r.groups.find((g) => g.kind === "logo")?.items ?? [];
   const mark = logos.find((i) => i.id === "wordmark") ?? logos.find((i) => i.id === "header") ?? logos.find((i) => i.verdict === "pick") ?? logos[0];
   const look = brandLook(r.taste);
 
-  // Approve and hold, at the foot of the board. A tap copies the answer.
+  // Approve and hold, first at the foot of the board. A tap copies the
+  // answer; the one pressed shows a check.
   const verdicts = ["approve", "hold"].map((v) =>
     h(
       "button",
@@ -2741,7 +2805,8 @@ function reviewCard(r) {
           if (m.brand) await copyAnswer();
         },
       },
-      v === "approve" ? "Approve" : "Hold",
+      icon("check"),
+      h("span", {}, v === "approve" ? "Approve" : "Hold"),
     ),
   );
   const status = h("p", { class: "status-line", hidden: "" });
@@ -2793,12 +2858,25 @@ function reviewCard(r) {
     },
     board: () => board.scrollIntoView({ block: "start" }),
   };
-  const swipeAll = h("button", { type: "button", class: "verdict-btn swipe-again", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
+  // The swipe, last and smaller: "Swipe again", just "Swipe" on a phone;
+  // "Swipe, N left" everywhere while cards are left.
+  const swipeTail = h("span", { class: "sw-tail" });
+  const swipeAll = h("button", { type: "button", class: "verdict-btn swipe-again", "aria-label": "Swipe again", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe", swipeTail));
   const swipeWord = () => {
     const left = swipe.left();
-    swipeAll.lastChild.textContent = left ? `Swipe, ${left} left` : "Swipe again";
+    swipeTail.textContent = left ? `, ${left} left` : " again";
+    swipeTail.classList.toggle("is-left", !!left);
+    swipeAll.setAttribute("aria-label", left ? `Swipe, ${left} left` : "Swipe again");
   };
   const brandMark = mark ? h("span", { class: "wordmark", style: look, title: r.name }, still(mark.file, `${r.name} ${mark.id}`)) : h("span", { class: "brand-word" }, r.name);
+  // The site it came from, short (linear.app), as a link beside the wordmark.
+  const siteLink = r.url
+    ? h("a", { class: "site-link", href: r.url, target: "_blank", rel: "noopener noreferrer", title: r.url }, (() => {
+        const u = new URL(r.url);
+        const path = u.pathname.replace(/\/$/, "");
+        return u.host.replace(/^www\./, "") + path;
+      })())
+    : null;
 
   // --- The board, as on the site: the colors in a line, the faces in a
   // line, and the wall of picks. x takes a color or a face out of its line
@@ -3273,8 +3351,8 @@ function reviewCard(r) {
     };
     return live(el, draw);
   };
-  // Undo and redo at the top right, beside the wordmark, in the head that
-  // stays at the top while the board scrolls.
+  // The wordmark and the site at the top left; undo and redo at the top
+  // right. The head stays at the top while the board scrolls.
   const undoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => edits.undo() }, icon("undo"));
   const redoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Redo", title: "Redo", onclick: () => edits.redo() }, icon("redo"));
   const syncUndo = () => {
@@ -3286,7 +3364,7 @@ function reviewCard(r) {
   const board = h(
     "section",
     { class: "card board" },
-    h("div", { class: "board-head" }, h("div", { class: "board-tools" }, undoBtn, redoBtn, brandMark)),
+    h("div", { class: "board-head" }, h("div", { class: "board-brand" }, brandMark, siteLink), h("div", { class: "board-tools" }, undoBtn, redoBtn)),
     h(
       "div",
       { class: "board-body" },
@@ -3296,7 +3374,7 @@ function reviewCard(r) {
       part("Copy", copyLineup("hero")),
       part("Statistics", copyLineup("stats")),
     ),
-    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, swipeAll, ...verdicts), status, answerBox),
+    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...verdicts, swipeAll), status, answerBox),
   );
 
   for (const e of m.entries.values()) for (const f of e.views) f();

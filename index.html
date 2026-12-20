@@ -329,18 +329,22 @@ ol {
   text-align: left;
 }
 
-/* The board, as on the site. The colours stand in one line of tall bars,
-   their role and value set upright; the faces in one line of cards. An x
-   in the corner takes one out (on a touch screen it always shows), + adds. */
+/* The board, as on the site. The colours: stripes one under the other
+   where the line is narrow, columns side by side where it is wide; the
+   words always read across. An x takes one out (on a touch screen it always
+   shows), + adds. The faces in one line of cards. */
+.palette-wrap {
+  margin-top: 14px;
+  container-type: inline-size;
+}
 .palette {
   display: flex;
+  flex-direction: column;
   gap: 4px;
-  height: 168px;
-  margin-top: 14px;
 }
 .pal {
   position: relative;
-  flex: 1 1 0;
+  flex: 0 0 44px;
   min-width: 0;
   border: 0;
   border-radius: var(--taste-radius-control);
@@ -359,39 +363,95 @@ ol {
 }
 .pal-text {
   position: absolute;
-  left: 50%;
-  bottom: 10px;
+  inset: 0 44px 0 14px;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+.pal-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.pal-n {
   font-family: var(--taste-mono);
   font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
+  opacity: 0.6;
 }
-.pal-n,
 .pal-role {
-  opacity: 0.62;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pal-hex {
+  font-family: var(--taste-mono);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.02em;
 }
 .pal.gone {
-  flex: 0 0 26px;
+  flex-basis: 30px;
   opacity: 0.35;
 }
-.pal.gone .pal-text {
-  display: none;
+.pal.gone .pal-name,
+.pal.gone .pal-hex {
+  text-decoration: line-through;
 }
 .pal-add {
-  flex: 0 0 44px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background: var(--taste-track);
+  font-size: 13px;
   color: var(--taste-ink-soft);
 }
 .pal-add::after {
   display: none;
 }
+.pal-add .icon {
+  width: 16px;
+  height: 16px;
+}
+@container (min-width: 760px) {
+  .palette {
+    flex-direction: row;
+    height: 200px;
+  }
+  .pal {
+    flex: 1 1 0;
+  }
+  .pal-text {
+    inset: auto 10px 12px 12px;
+    display: grid;
+    gap: 2px;
+    white-space: normal;
+  }
+  .pal-name {
+    display: grid;
+    gap: 0;
+  }
+  .pal-hex {
+    overflow-wrap: anywhere;
+  }
+  .pal.gone {
+    flex: 0 0 26px;
+  }
+  .pal.gone .pal-text {
+    display: none;
+  }
+  .pal-add {
+    flex: 0 0 56px;
+  }
+  .pal-add-word {
+    display: none;
+  }
+}
+
 .x-btn {
   position: absolute;
   top: 6px;
@@ -413,12 +473,14 @@ ol {
   height: 14px;
 }
 .pal .x-btn {
-  top: 4px;
-  right: 50%;
-  margin-right: -12px;
+  top: calc(50% - 12px);
+  right: 10px;
 }
-.pal.gone .x-btn {
-  top: 8px;
+@container (min-width: 760px) {
+  .pal .x-btn {
+    top: 8px;
+    right: 8px;
+  }
 }
 .fonts {
   display: flex;
@@ -808,25 +870,6 @@ ol {
   background: var(--b-ground);
   color: var(--b-ink);
   font-family: var(--b-face);
-}
-.lineup-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 8px 0 0;
-  font-family: var(--taste-mono);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--b-soft);
-}
-.lineup-title:first-child {
-  margin-top: 0;
-}
-.lineup-title .count {
-  color: var(--b-soft);
-  opacity: 0.7;
 }
 .cl-list {
   display: grid;
@@ -1511,20 +1554,33 @@ ol {
 .deck-panel {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
   padding: 8px 16px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Centred while it fits; from its top when it is longer than the screen. */
 .deck-panel-in {
   width: 100%;
   max-width: 720px;
-  margin: 0 auto;
+  margin: auto;
+}
+.deck-panel .palette-wrap {
+  margin-top: 0;
 }
 .deck-panel .palette {
-  height: min(60cqh, 520px);
-  margin-top: 0;
+  height: min(64cqh, 560px);
+}
+.deck-panel .pal {
+  flex: 1 1 0;
+  min-height: 34px;
+}
+.deck-panel .pal.gone {
+  flex: 0 0 30px;
+}
+.deck-panel-in:has(.palette) {
+  max-width: 1040px;
 }
 .deck-panel .fonts {
   flex-wrap: wrap;
@@ -1775,9 +1831,6 @@ ol {
   }
   .tile {
     width: 248px;
-  }
-  .palette {
-    height: 200px;
   }
   .lineup {
     padding: 22px 24px 20px;
@@ -2719,17 +2772,27 @@ function reviewCard(r) {
     const x = hex(v);
     return x && lum(x) > 0.36 ? "#0a0a0b" : "#f4f3f0";
   };
+  // An rgba value reads as its hex and its alpha, so it fits one short line.
+  const shown = (v) => {
+    const m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(String(v).trim());
+    if (!m) return v;
+    const x = "#" + [m[1], m[2], m[3]].map((c) => Math.min(255, Number(c)).toString(16).padStart(2, "0")).join("");
+    return m[4] === undefined || Number(m[4]) >= 1 ? x : `${x} ${Math.round(Number(m[4]) * 100)}%`;
+  };
+  // The colours: stripes, one under the other, where the line is narrow;
+  // columns side by side where it is wide. The words always read across.
   const paletteLine = () => {
-    const el = h("div", { class: "palette" });
+    const line = h("div", { class: "palette" });
+    const el = h("div", { class: "palette-wrap" }, line);
     const bar = (value, role, n, gone, onX, added) =>
       h(
         "div",
         { class: `pal${gone ? " gone" : ""}${added ? " added" : ""}`, style: `--c:${value};--t:${inkOn(value)}` },
         xBtn(gone ? `Bring back ${role}` : `Remove ${role}`, gone, onX),
-        h("span", { class: "pal-text" }, n ? h("span", { class: "pal-n" }, String(n)) : null, h("span", { class: "pal-role" }, role), h("span", { class: "pal-hex" }, value)),
+        h("span", { class: "pal-text" }, h("span", { class: "pal-name" }, n ? h("span", { class: "pal-n" }, String(n)) : null, h("span", { class: "pal-role" }, role)), h("span", { class: "pal-hex", title: value }, shown(value))),
       );
     return live(el, () =>
-      el.replaceChildren(
+      line.replaceChildren(
         ...valueCards.colours.map(({ e, colour }) => {
           const gone = m.get(e).v === "wrong";
           return bar(colour.value, colour.role, e.n, gone, () => m.set(e, { v: gone ? undefined : "wrong" }));
@@ -2738,7 +2801,12 @@ function reviewCard(r) {
           .extras()
           .filter((x) => x.kind === "colour")
           .map((x) => bar(x.value, "added", null, false, () => m.dropExtra(x.id), true)),
-        h("button", { type: "button", class: "pal pal-add", "aria-label": "Add a colour", title: "Add a colour", onclick: () => picker.colour((v) => m.addExtra({ kind: "colour", value: v })) }, icon("plus")),
+        h(
+          "button",
+          { type: "button", class: "pal pal-add", "aria-label": "Add a colour", title: "Add a colour", onclick: () => picker.colour((v) => m.addExtra({ kind: "colour", value: v })) },
+          icon("plus"),
+          h("span", { class: "pal-add-word" }, "Add a colour"),
+        ),
       ),
     );
   };
@@ -2905,8 +2973,9 @@ function reviewCard(r) {
 
 
   // --- The copy, lined up in the brand's own ground, ink and face: the hero
-  // statements, then the statistics. x takes a line out, the arrow asks for
-  // it again with a note, + adds one said or typed. Customers are left out.
+  // statements and the statistics, each its own review. x takes a line out,
+  // the arrow asks for it again with a note, + adds one said or typed.
+  // Customers are left out.
   const lines = r.copy
     .filter((l) => l.field !== "customer")
     .map((l) => m.add({ key: `t:${l.n}`, n: l.n, type: "copy", line: l, name: `${l.field} "${l.text.length > 48 ? `${l.text.slice(0, 46)}…` : l.text}"`, posted: { v: l.verdict, g: l.regenerate } }));
@@ -2943,10 +3012,10 @@ function reviewCard(r) {
       h("span", {}, word),
     );
   const said = (e) => (m.get(e).t ? h("p", { class: "cl-note" }, `“${m.get(e).t}”`) : null);
-  const copyLineup = () => {
+  const hero = lines.filter((e) => e.line.field !== "stat");
+  const stats = lines.filter((e) => e.line.field === "stat");
+  const copyLineup = (part) => {
     const el = h("div", { class: "lineup", style: look });
-    const hero = lines.filter((e) => e.line.field !== "stat");
-    const stats = lines.filter((e) => e.line.field === "stat");
     return live(el, () => {
       const extras = m.extras().filter((x) => x.kind === "copy");
       const row = (e) =>
@@ -2970,20 +3039,22 @@ function reviewCard(r) {
       const added = (x, cls) =>
         h("div", { class: `${cls} added` }, h("span", { class: "cl-n" }, "+"), h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, x.value)), h("span", { class: "cl-tools" }, xBtn("Take out", false, () => m.dropExtra(x.id))));
       el.replaceChildren(
-        h("p", { class: "lineup-title" }, "Hero statements", h("span", { class: "count" }, String(hero.length))),
-        h("div", { class: "cl-list" }, ...hero.map(row), ...extras.filter((x) => x.field !== "stat").map((x) => added(x, "cl")), plus("Add a statement", "hero", "Say or type the statement")),
-        h("p", { class: "lineup-title" }, "Statistics", h("span", { class: "count" }, String(stats.length))),
-        h("div", { class: "st-grid" }, ...stats.map(stat), ...extras.filter((x) => x.field === "stat").map((x) => added(x, "st")), plus("Add a statistic", "stat", "Say or type it, like 2x faster reviews")),
+        part === "stats"
+          ? h("div", { class: "st-grid" }, ...stats.map(stat), ...extras.filter((x) => x.field === "stat").map((x) => added(x, "st")), plus("Add a statistic", "stat", "Say or type it, like 2x faster reviews"))
+          : h("div", { class: "cl-list" }, ...hero.map(row), ...extras.filter((x) => x.field !== "stat").map((x) => added(x, "cl")), plus("Add a statement", "hero", "Say or type the statement")),
       );
     });
   };
-  const copy = lines.length ? h("section", { class: "card copy" }, h("h3", { class: "label" }, "Copy"), copyLineup()) : null;
+  const lineupCard = (label, count, part) => h("section", { class: "card copy" }, h("div", { class: "kind-head" }, h("h3", { class: "label" }, label), h("span", { class: "count" }, String(count))), copyLineup(part));
+  const copy = hero.length ? lineupCard("Copy", hero.length, "hero") : null;
+  const statCard = stats.length ? lineupCard("Statistics", stats.length, "stats") : null;
 
-  // After the swipes: the colours, the faces and the copy, each lined up on
-  // one screen of the swipe.
+  // After the swipes: the colours, the faces, the copy and the statistics,
+  // each its own review on one screen of the swipe.
   decks.push({ title: "Colours", type: "panel", key: "step:colours", make: paletteLine });
   decks.push({ title: "Fonts", type: "panel", key: "step:fonts", make: fontLine });
-  if (lines.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: copyLineup });
+  if (hero.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: () => copyLineup("hero") });
+  if (stats.length) decks.push({ title: "Statistics", type: "panel", key: "step:stats", make: () => copyLineup("stats") });
 
   // --- The end: what changed, approve or hold again, the answer.
   const sumLine = h("p", { class: "summary" }, summary(m));
@@ -2998,7 +3069,7 @@ function reviewCard(r) {
   m.on(swipeWord);
   if (m.brand) say("Tap the verdict again to copy the answer.");
 
-  const article = h("article", { class: "review" }, head, taste, ...kinds, copy, foot);
+  const article = h("article", { class: "review" }, head, taste, ...kinds, copy, statCard, foot);
   article.swipe = swipe;
   return article;
 }

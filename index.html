@@ -310,6 +310,35 @@ ol {
   background: var(--taste-selected);
   color: var(--taste-ink);
 }
+/* Approved: the board is locked. What edits it goes, and the foot says
+   Approved, quiet, where approve, hold and the swipe were. */
+.board.is-locked .x-btn,
+.board.is-locked .cl-tools,
+.board.is-locked .pal-more,
+.board.is-locked .fnt-more,
+.board.is-locked .wall-more,
+.board.is-locked .cl-more {
+  display: none;
+}
+.done-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--taste-ink);
+}
+.done-mark .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.board.is-locked .status-line {
+  text-align: center;
+}
 .status-line {
   margin: 0;
   font-family: var(--taste-mono);
@@ -764,11 +793,6 @@ ol {
 }
 .cl-phrase .cl-text {
   font-weight: 500;
-}
-.cl-proof .cl-text {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--b-soft);
 }
 .cl-tools {
   position: absolute;
@@ -2182,7 +2206,7 @@ field.addEventListener("input", () => {
 // at its top left, part by part (colors, faces, logo, screens by shot, the
 // other kinds, copy, statistics), approve, hold and the swipe at its foot. A
 // + at the end of a part shows what is out of it, greyed, each with a way
-// back.
+// back. Approved, the board is locked and its foot says so.
 //
 // Every change is a command: undo and redo at the top right take it back or
 // do it again. Every choice stays on this device; approve or hold copies the
@@ -2446,7 +2470,7 @@ function answerModel(r) {
       fire(false);
     },
     setBrand(v) {
-      state.brand = state.brand === v ? null : v;
+      state.brand = v ?? null;
       save();
       fire(false);
     },
@@ -2505,6 +2529,25 @@ class SetAnswer extends Command {
   }
   undo() {
     this.m.put(this.e, this.before);
+  }
+}
+// The verdict on the brand: approve, hold, or none yet. Approved, the
+// board is locked; undo, right after, takes the approval back.
+class SetVerdict extends Command {
+  constructor(m, v) {
+    super();
+    this.m = m;
+    this.before = m.brand;
+    this.after = v;
+  }
+  empty() {
+    return this.before === this.after;
+  }
+  do() {
+    this.m.setBrand(this.after);
+  }
+  undo() {
+    this.m.setBrand(this.before);
   }
 }
 // A card swiped: its answer, and that it has been swiped.
@@ -2572,6 +2615,8 @@ class EditExtra extends Command {
     this.m.putExtra(this.before);
   }
 }
+// An approved brand is locked: it takes no change but its verdict.
+const lockedOut = (c) => c?.m?.brand === "approve" && !(c instanceof SetVerdict);
 // The two stacks, for the whole page.
 const edits = (() => {
   const undos = [];
@@ -2582,7 +2627,7 @@ const edits = (() => {
   };
   return {
     run(c) {
-      if (c.empty()) return null;
+      if (lockedOut(c) || c.empty()) return null;
       c.do();
       undos.push(c);
       redos.length = 0;
@@ -2590,6 +2635,7 @@ const edits = (() => {
       return c;
     },
     undo() {
+      if (lockedOut(undos.at(-1))) return null;
       const c = undos.pop();
       if (!c) return null;
       c.undo();
@@ -2598,6 +2644,7 @@ const edits = (() => {
       return c;
     },
     redo() {
+      if (lockedOut(redos.at(-1))) return null;
       const c = redos.pop();
       if (!c) return null;
       c.do();
@@ -2605,8 +2652,8 @@ const edits = (() => {
       tell();
       return c;
     },
-    canUndo: () => undos.length > 0,
-    canRedo: () => redos.length > 0,
+    canUndo: () => undos.length > 0 && !lockedOut(undos.at(-1)),
+    canRedo: () => redos.length > 0 && !lockedOut(redos.at(-1)),
     on(f) {
       fns.add(f);
       return () => fns.delete(f);
@@ -2747,6 +2794,9 @@ async function copyText(text) {
 // One brand.
 function reviewCard(r) {
   const m = answerModel(r);
+  const locked = () => m.brand === "approve";
+  // Words typed over where they stand, unless the board is locked.
+  const typed = (el, o) => (locked() ? el : typeable(el, o));
 
   // The chips of an asset: pick, alternative, out, and shoot it again.
   const assetChips = (e) => {
@@ -2793,7 +2843,8 @@ function reviewCard(r) {
   const look = brandLook(r.taste);
 
   // Approve and hold, first at the foot of the board. A tap copies the
-  // answer; the one pressed shows a check.
+  // answer, a tap again copies it again; the one pressed shows a check.
+  // Approve locks the board.
   const verdicts = ["approve", "hold"].map((v) =>
     h(
       "button",
@@ -2802,8 +2853,8 @@ function reviewCard(r) {
         class: `verdict-btn ${v}`,
         "aria-pressed": "false",
         onclick: async () => {
-          m.setBrand(v);
-          if (m.brand) await copyAnswer();
+          edits.run(new SetVerdict(m, v));
+          await copyAnswer();
         },
       },
       icon("check"),
@@ -2846,7 +2897,9 @@ function reviewCard(r) {
     // A lined up step counts as one; it is seen once passed.
     left: () => decks.reduce((n, d) => n + (d.type === "panel" ? (m.seen(d) ? 0 : 1) : d.items.filter((x) => !m.seen(x.e)).length), 0),
     // From the first card not swiped yet; from the start when all are.
+    // Not once approved.
     resume() {
+      if (locked()) return;
       for (let d = 0; d < decks.length; d++) {
         if (decks[d].type === "panel") {
           if (!m.seen(decks[d])) return deck.open(swipe, d, 0);
@@ -2965,6 +3018,7 @@ function reviewCard(r) {
         ),
       );
     const draw = () => {
+      if (locked()) open = false;
       const kept = inOrder(
         valueCards.colours.filter(({ e }) => m.get(e).v !== "wrong"),
         (c) => c.e,
@@ -3014,6 +3068,7 @@ function reviewCard(r) {
       );
     };
     const draw = () => {
+      if (locked()) open = false;
       const kept = inOrder(
         valueCards.fonts.filter(({ e }) => m.get(e).v !== "wrong"),
         (c) => c.e,
@@ -3124,7 +3179,7 @@ function reviewCard(r) {
     // A line of copy, as typed; typed back as posted, it is as posted.
     const row = (e, n) => {
       const now = m.get(e).x ?? e.line.text;
-      const text = typeable(h("p", { class: "cl-text" }, now), {
+      const text = typed(h("p", { class: "cl-text" }, now), {
         k: e.key,
         keep: (t) => {
           if (!t) return draw();
@@ -3140,7 +3195,7 @@ function reviewCard(r) {
       );
     };
     const addedRow = (x, n) => {
-      const text = typeable(h("p", { class: "cl-text" }, x.value), {
+      const text = typed(h("p", { class: "cl-text" }, x.value), {
         k: x.id,
         keep: (t) => {
           if (!t) return draw();
@@ -3150,7 +3205,7 @@ function reviewCard(r) {
       return h("div", { class: "cl cl-phrase added" }, h("span", { class: "cl-n" }, String(n)), h("div", { class: "cl-body" }, text), tools(() => edits.run(new DropExtra(m, x, here()))));
     };
     const draftRow = (n) => {
-      const text = typeable(h("p", { class: "cl-text" }, draft.text), {
+      const text = typed(h("p", { class: "cl-text" }, draft.text), {
         k: "draft",
         ph: "Type the statement",
         input: (t) => (draft.text = t),
@@ -3168,14 +3223,14 @@ function reviewCard(r) {
     // A statistic: its number large, in the brand face, then what it counts.
     // Enter in the number goes on to the words.
     const tile = (n, s, o) => {
-      const label = typeable(h("span", { class: "st-label" }, s.label), {
+      const label = typed(h("span", { class: "st-label" }, s.label), {
         k: `${o.k}:label`,
         ph: "What it counts",
         input: o.input && ((t) => o.input("label", t)),
         escape: o.escape,
         keep: (t) => o.keep("label", t),
       });
-      const num = typeable(h("span", { class: "st-value" }, s.num), {
+      const num = typed(h("span", { class: "st-value" }, s.num), {
         k: `${o.k}:num`,
         ph: "2x",
         input: o.input && ((t) => o.input("num", t)),
@@ -3238,6 +3293,7 @@ function reviewCard(r) {
     const goneStat = (e) =>
       h("div", { class: "st is-out" }, again(e), h("span", { class: "cl-n" }), h("span", { class: "st-value" }, statNow(e).num), h("span", { class: "st-label" }, statNow(e).label));
     const draw = () => {
+      if (locked()) open = false;
       // The focus, the caret and words not kept yet go across the redraw.
       const a = document.activeElement;
       const held = a && el.contains(a) && a.dataset.k ? { k: a.dataset.k, text: a.textContent, at: caretIn(a) } : null;
@@ -3299,7 +3355,7 @@ function reviewCard(r) {
     else {
       const at = zl.length;
       zl.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e });
-      media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zl, at, zoomChips) }, still(it.thumb ?? it.file, label));
+      media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zl, at, locked() ? null : zoomChips) }, still(it.thumb ?? it.file, label));
     }
     return h(
       "div",
@@ -3321,6 +3377,7 @@ function reviewCard(r) {
     let open = false;
     let last = null;
     const draw = () => {
+      if (locked()) open = false;
       const kept = inOrder(
         items.filter((x) => m.get(x.e).v !== "out"),
         (x) => x.e,
@@ -3362,6 +3419,8 @@ function reviewCard(r) {
   };
   edits.on(syncUndo);
   syncUndo();
+  const verdictRow = h("div", { class: "verdict-row" }, ...verdicts, swipeAll);
+  const doneMark = h("p", { class: "done-mark", hidden: "" }, icon("check"), h("span", {}, "Approved"));
   const board = h(
     "section",
     { class: "card board" },
@@ -3375,14 +3434,28 @@ function reviewCard(r) {
       part("Copy", copyLineup("hero")),
       part("Statistics", copyLineup("stats")),
     ),
-    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...verdicts, swipeAll), status, answerBox),
+    h("div", { class: "verdict" }, verdictRow, doneMark, status, answerBox),
   );
+
+  // Approved, the board is locked: no x, no +, no typing, no swipe, and the
+  // foot says Approved in place of approve, hold and the swipe.
+  let wasLocked = locked();
+  const syncLock = () => {
+    const on = locked();
+    board.classList.toggle("is-locked", on);
+    verdictRow.hidden = on;
+    doneMark.hidden = !on;
+    if (wasLocked && !on) say("");
+    wasLocked = on;
+  };
+  m.on(syncLock);
+  syncLock();
 
   for (const e of m.entries.values()) for (const f of e.views) f();
   pressVerdicts();
   swipeWord();
   m.on(swipeWord);
-  if (m.brand) say("Tap again to copy");
+  if (m.brand === "hold") say("Tap again to copy");
 
   const article = h("article", { class: "review" }, board);
   article.swipe = swipe;

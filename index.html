@@ -455,9 +455,46 @@ ol {
 /* A kind of asset: its label, then one rail per kind, or per shot. */
 .kind-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.kind-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.swipe-chip {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink);
+  transition: background-color 150ms var(--taste-ease);
+}
+/* The way in to the deck: the one filled button on the page. */
+.swipe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-ink);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--taste-ground);
+}
+.swipe-btn .icon {
+  width: 18px;
+  height: 18px;
 }
 .rail-wrap {
   display: grid;
@@ -912,7 +949,7 @@ ol {
 .zoom {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 30;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   background: var(--taste-ground);
@@ -974,7 +1011,254 @@ ol {
   flex: 1;
 }
 
+/* The swipe deck: one card full screen, the next behind it, three buttons
+   under it. Each word shows as the card goes its way. */
+.deck {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--taste-ground);
+  overscroll-behavior: contain;
+}
+.deck-top,
+.deck-tools {
+  width: 100%;
+  max-width: 592px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+.deck-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.deck-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--taste-ink);
+}
+.deck-top-tools {
+  display: flex;
+  gap: 6px;
+}
+.arrow[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+/* The stage is measured so a card can fit its picture in it, wide or tall. */
+.deck-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin: 0 16px;
+  container-type: size;
+}
+.deck-card {
+  grid-area: 1 / 1;
+  display: grid;
+  width: min(100cqw, 640px, calc((100cqh - 96px) * var(--ar)));
+  border-radius: var(--taste-radius);
+  background: var(--taste-panel);
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+}
+.deck-card.behind {
+  transform: translateY(10px) scale(0.96);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.deck-media {
+  position: relative;
+  aspect-ratio: var(--ar);
+  margin: 8px 8px 0;
+  border-radius: var(--taste-radius-inner);
+  background: var(--taste-ground);
+  overflow: hidden;
+}
+.deck-media img,
+.deck-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.deck-media.page img {
+  object-fit: cover;
+  object-position: top;
+}
+.deck-clip.shown img {
+  opacity: 0;
+}
+.deck .n {
+  top: 10px;
+  left: 10px;
+  font-size: 18px;
+}
+.stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  padding: 10px 18px;
+  border-radius: var(--taste-radius-control);
+  font-family: var(--taste-mono);
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.stamp-pick {
+  opacity: var(--pick, 0);
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.stamp-out {
+  opacity: var(--out, 0);
+  background: var(--taste-scrim);
+  color: var(--taste-ink);
+}
+.stamp-reshoot {
+  opacity: var(--reshoot, 0);
+  background: var(--taste-selected);
+  color: var(--taste-ink);
+}
+.going-right .stamp-pick,
+.going-left .stamp-out,
+.going-up .stamp-reshoot {
+  opacity: 1;
+}
+.deck-caption {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px 14px;
+}
+.deck-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--taste-ink);
+}
+.deck-label .id {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deck-shot {
+  flex: none;
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-soft);
+}
+.deck-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--taste-mono);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--taste-ink-faint);
+}
+.deck-state {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-soft);
+}
+.deck-state.pick,
+.deck-state.reshoot {
+  color: var(--taste-ink);
+}
+.deck-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.deck-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--taste-ink-body);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+.deck-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.deck-btn.pick {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.deck-done {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+.deck-done-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--taste-ink);
+}
+.deck-done-sum {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--taste-ink-soft);
+}
+.deck-done-tools {
+  display: grid;
+  gap: 8px;
+  width: min(320px, 80vw);
+  margin-top: 14px;
+}
+
 @media (hover: hover) {
+  .deck-btn:hover:not(.pick),
+  .swipe-chip:hover {
+    background: var(--taste-selected);
+    color: var(--taste-ink);
+  }
   .verdict-btn:hover,
   .arrow:hover {
     background: var(--taste-selected);
@@ -1359,8 +1643,10 @@ field.addEventListener("input", () => {
 // asset (screens in rails of like shots), the copy in the brand's own look,
 // and approve and hold again with the answer.
 //
-// The job: decide per asset pick, alternative or out, mark what to make
+// The job: decide per asset pick, alternative or out, mark what to shoot
 // again, flag a wrong colour or font, then approve or hold, in two minutes.
+// The fast way is the swipe deck: screens, then recordings, then frames, one
+// card at a time, right to pick, left for out, up to reshoot.
 // The picks of capture come selected, so doing nothing agrees. Every choice
 // stays on this device; approve or hold copies the answer, which goes to the
 // Claude session by paste. Nothing is sent anywhere from here.
@@ -1394,6 +1680,9 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   left: '<path d="M15 5l-7 7 7 7"/>',
   right: '<path d="M9 5l7 7-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  undo: '<path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
+  cards: '<rect x="8" y="3.5" width="11" height="15" rx="2"/><path d="M5 7v11a2.5 2.5 0 0 0 2.5 2.5H14"/>',
 };
 function icon(name) {
   const s = document.createElementNS(NS, "svg");
@@ -1565,7 +1854,7 @@ function answerModel(r) {
 
 // The changes, as words: for the bottom line and the answer.
 function changes(m) {
-  const out = { pick: [], alternative: [], out: [], keep: [], regenerate: [], wrong: [], right: [] };
+  const out = { pick: [], alternative: [], out: [], keep: [], reshoot: [], rewrite: [], wrong: [], right: [] };
   for (const e of m.entries.values()) {
     const s = m.get(e);
     if ((s.v ?? null) !== (e.posted.v ?? null)) {
@@ -1573,7 +1862,7 @@ function changes(m) {
       else if (e.type === "value") out[s.v === "wrong" ? "wrong" : "right"].push(e);
       else out[s.v === "out" ? "out" : "keep"].push(e);
     }
-    if (!!s.g !== !!e.posted.g && s.g) out.regenerate.push(e);
+    if (!!s.g !== !!e.posted.g && s.g) out[e.type === "asset" ? "reshoot" : "rewrite"].push(e);
   }
   return out;
 }
@@ -1582,7 +1871,8 @@ const COUNT_WORDS = [
   ["alternative", "to alternative", "to alternative"],
   ["out", "out", "out"],
   ["keep", "back in", "back in"],
-  ["regenerate", "to make again", "to make again"],
+  ["reshoot", "to reshoot", "to reshoot"],
+  ["rewrite", "to rewrite", "to rewrite"],
   ["wrong", "wrong", "wrong"],
   ["right", "right again", "right again"],
 ];
@@ -1601,7 +1891,8 @@ function answerText(r, m) {
     ["alternative", "Alternative"],
     ["out", "Out"],
     ["keep", "Back in"],
-    ["regenerate", "Regenerate"],
+    ["reshoot", "Reshoot"],
+    ["rewrite", "Rewrite"],
     ["wrong", "Wrong"],
     ["right", "Right after all"],
   ];
@@ -1636,14 +1927,14 @@ async function copyText(text) {
 function reviewCard(r) {
   const m = answerModel(r);
 
-  // The chips of an asset: pick, alternative, out, and make it again.
+  // The chips of an asset: pick, alternative, out, and shoot it again.
   const assetChips = (e) => {
     const seg = ["pick", "alternative", "out"].map((v) =>
       h("button", { type: "button", class: "chip-btn", "data-v": v, "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { v })) }, WORD[v]),
     );
     const regen = h(
       "button",
-      { type: "button", class: "chip-btn icon-btn", title: "Make it again", "aria-label": "Make it again", "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { g: !m.get(e).g })) },
+      { type: "button", class: "chip-btn icon-btn", title: "Reshoot", "aria-label": "Reshoot", "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { g: !m.get(e).g })) },
       icon("regen"),
     );
     const sync = () => {
@@ -1746,6 +2037,9 @@ function reviewCard(r) {
     if (!m.brand && !changed) say("");
   });
 
+  // The decks: filled with the kinds below, opened from here and from each kind.
+  const decks = [];
+  const swipeAll = h("button", { type: "button", class: "swipe-btn", onclick: () => deck.open(decks, 0, m) }, icon("cards"), h("span", {}, "Swipe through"));
   const c = r.counts;
   const head = h(
     "header",
@@ -1777,6 +2071,7 @@ function reviewCard(r) {
       h("span", { class: "word" }, "kept"),
       h("span", { class: "of" }, `of ${c.scored} scored`),
     ),
+    swipeAll,
     verdictBar(),
   );
 
@@ -1919,15 +2214,29 @@ function reviewCard(r) {
       const title = g.shot ? SHOT[g.shot] : null;
       return rail(title, title ? `${g.items.length}${p ? ` · ${p} picked` : ""}` : null, cells, g.gap ? h("p", { class: "gap" }, g.gap) : null);
     });
+    // Screens, product, recordings and frames are swiped; a logo is chosen on its card.
+    let swipe = null;
+    if (kind !== "logo") {
+      const at = decks.length;
+      decks.push({
+        title: KIND[kind],
+        items: gs.flatMap((g) => g.items.map((it) => ({ it, e: m.entries.get(`a:${kind}:${it.id}`), shot: g.shot ? SHOT[g.shot] : null }))),
+      });
+      swipe = h("button", { type: "button", class: "swipe-chip", onclick: () => deck.open(decks, at, m) }, "Swipe");
+    }
     kinds.push(
       h(
         "section",
         { class: `card kind kind-${kind}` },
-        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`)),
+        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "kind-tools" }, h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`), swipe)),
         ...rails,
       ),
     );
   }
+
+  const swipeCount = decks.reduce((n, d) => n + d.items.length, 0);
+  swipeAll.lastChild.textContent = `Swipe through ${swipeCount}`;
+  swipeAll.hidden = !swipeCount;
 
   // --- The copy, set as the ads would set it: the brand ground, ink and face.
   const lines = r.copy.map((l) =>
@@ -2132,6 +2441,296 @@ const zoom = (() => {
       show(i);
     },
   };
+})();
+
+const isClip = (it) => /\.mp4(\?|$)/i.test(it.file);
+
+// The swipe deck: one kind at a time, one card at a time, full screen.
+// Right picks, left is out, up is reshoot; undo steps back. A tap opens a
+// picture whole, or plays and pauses a clip. Each kind ends on what was
+// decided, with the next kind one tap away.
+const deck = (() => {
+  const zoomEl = document.getElementById("zoom");
+  const bar = h("div", { class: "deck-top" });
+  const stage = h("div", { class: "deck-stage" });
+  const tools = h("div", { class: "deck-tools" });
+  const el = h("div", { class: "deck", hidden: "", role: "dialog", "aria-label": "Swipe through" }, bar, stage, tools);
+  document.body.append(el);
+  const still_ = matchMedia("(prefers-reduced-motion: reduce)");
+  let cur = null; // { decks, d, i, history, m, busy }
+  const items = () => cur.decks[cur.d].items;
+
+  function open(decks, d, m) {
+    if (!decks[d]?.items.length) return;
+    for (const v of document.querySelectorAll(".clip video")) v.pause();
+    cur = { decks, d, i: 0, history: [], m, busy: false };
+    el.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    draw();
+  }
+  function close() {
+    stop();
+    el.hidden = true;
+    document.documentElement.style.overflow = "";
+    cur = null;
+  }
+  function stop() {
+    for (const v of stage.querySelectorAll("video")) v.pause();
+  }
+
+  // What a card is now, in a word.
+  function stateOf(e) {
+    const s = cur.m.get(e);
+    const changed = (s.v ?? null) !== (e.posted.v ?? null) || !!s.g !== !!e.posted.g;
+    if (s.g) return ["reshoot", "reshoot"];
+    if (s.v === "pick") return ["pick", changed ? "picked" : "capture pick"];
+    if (s.v === "out") return ["out", "out"];
+    return ["alternative", "alternative"];
+  }
+
+  function card(x, live) {
+    const { it } = x;
+    const [state, word] = stateOf(x.e);
+    let media;
+    if (isClip(it)) {
+      const v = h("video", { muted: "", playsinline: "", loop: "", preload: "auto", "aria-label": `${it.n} ${it.id}` });
+      v.muted = true;
+      v.defaultMuted = true;
+      v.playsInline = true;
+      v.disablePictureInPicture = true;
+      media = h("div", { class: "deck-clip" }, v, it.thumb ? still(it.thumb, "") : null);
+      if (live) {
+        v.addEventListener("playing", () => media.classList.add("shown"));
+        v.dataset.wanted = "1";
+        arm(v, it.file);
+        if (v.getAttribute("src")) play(v);
+      }
+    } else {
+      // The card picture first, the full one as soon as it is here.
+      const img = still(it.thumb ?? it.file, `${it.n} ${it.id}`);
+      img.draggable = false;
+      urlOf(it.file).then((url) => {
+        if (!url) return;
+        const full = new Image();
+        full.onload = () => (img.src = url);
+        full.src = url;
+      });
+      media = img;
+    }
+    // The card takes the shape of its picture; a full page shows its top.
+    const page = it.h > 2.5 * it.w;
+    const ar = page ? 0.75 : it.w && it.h ? it.w / it.h : 4 / 3;
+    return h(
+      "div",
+      { class: `deck-card ${live ? "live" : "behind"}`, style: `--ar: ${ar.toFixed(4)}` },
+      h(
+        "div",
+        { class: `deck-media${page ? " page" : ""}` },
+        media,
+        h("span", { class: "n" }, String(it.n)),
+        h("span", { class: "stamp stamp-pick" }, "Pick"),
+        h("span", { class: "stamp stamp-out" }, "Out"),
+        h("span", { class: "stamp stamp-reshoot" }, "Reshoot"),
+      ),
+      h(
+        "div",
+        { class: "deck-caption" },
+        h("p", { class: "deck-label" }, x.shot ? h("span", { class: "deck-shot" }, x.shot) : null, h("span", { class: "id" }, it.label ?? it.id)),
+        h("p", { class: "deck-meta" }, h("span", {}, [it.label ? it.id : null, typeof it.score === "number" ? `score ${it.score.toFixed(2)}` : null].filter(Boolean).join(" · ")), h("span", { class: `deck-state ${state}` }, word)),
+      ),
+    );
+  }
+
+  function button(kind, word, name, dir) {
+    return h("button", { type: "button", class: `deck-btn ${kind}`, onclick: () => decide(dir) }, icon(name), h("span", {}, word));
+  }
+
+  function draw() {
+    stop();
+    const dk = cur.decks[cur.d];
+    const list = dk.items;
+    const at = Math.min(cur.i + 1, list.length);
+    bar.replaceChildren(
+      h("p", { class: "deck-title" }, dk.title, h("span", { class: "count" }, `${at} / ${list.length}`)),
+      h(
+        "span",
+        { class: "deck-top-tools" },
+        h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", disabled: cur.history.length ? null : "", onclick: undo }, icon("undo")),
+        h("button", { type: "button", class: "arrow", "aria-label": "Close", title: "Close", onclick: close }, icon("close")),
+      ),
+    );
+    stage.replaceChildren();
+    if (cur.i >= list.length) {
+      tools.hidden = true;
+      stage.append(done());
+      return;
+    }
+    tools.hidden = false;
+    const next = list[cur.i + 1];
+    if (next) stage.append(card(next, false));
+    const live = card(list[cur.i], true);
+    stage.append(live);
+    drag(live);
+    tools.replaceChildren(button("out", "Out", "close", "left"), button("reshoot", "Reshoot", "regen", "up"), button("pick", "Pick", "check", "right"));
+  }
+
+  // The end of a kind: what was decided, then the next kind or back.
+  function done() {
+    const dk = cur.decks[cur.d];
+    const n = { pick: 0, out: 0, reshoot: 0, alternative: 0 };
+    for (const x of dk.items) n[stateOf(x.e)[0]]++;
+    const sum = [`${n.pick} picked`, `${n.out} out`, n.reshoot ? `${n.reshoot} to reshoot` : null, n.alternative ? `${n.alternative} left as alternatives` : null].filter(Boolean).join(" · ");
+    const nextDeck = cur.decks[cur.d + 1];
+    return h(
+      "div",
+      { class: "deck-done" },
+      h("p", { class: "deck-done-title" }, `${dk.title} done`),
+      h("p", { class: "deck-done-sum" }, sum),
+      h(
+        "div",
+        { class: "deck-done-tools" },
+        nextDeck
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "swipe-btn",
+                onclick: () => {
+                  cur.d++;
+                  cur.i = 0;
+                  draw();
+                },
+              },
+              icon("cards"),
+              h("span", {}, `Next: ${nextDeck.title}, ${nextDeck.items.length}`),
+            )
+          : null,
+        h("button", { type: "button", class: "verdict-btn", onclick: close }, nextDeck ? "Back to the page" : "Done"),
+      ),
+    );
+  }
+
+  function decide(dir) {
+    if (!cur || cur.busy || cur.i >= items().length) return;
+    const x = items()[cur.i];
+    cur.history.push({ d: cur.d, i: cur.i, e: x.e, prev: cur.m.get(x.e) });
+    cur.m.set(x.e, dir === "right" ? { v: "pick", g: false } : dir === "left" ? { v: "out", g: false } : { g: true });
+    const live = stage.querySelector(".deck-card.live");
+    const next = () => {
+      cur.busy = false;
+      cur.i++;
+      draw();
+    };
+    if (!live || still_.matches) return next();
+    cur.busy = true;
+    const [tx, ty, rot] = dir === "right" ? [innerWidth * 1.2, 40, 16] : dir === "left" ? [-innerWidth * 1.2, 40, -16] : [0, -innerHeight * 1.1, 0];
+    live.classList.add(`going-${dir}`);
+    live.style.transition = "transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)";
+    requestAnimationFrame(() => {
+      live.style.transform = `translate(${tx}px, ${ty}px) rotate(${rot}deg)`;
+      live.style.opacity = "0";
+    });
+    setTimeout(next, 230);
+  }
+
+  function undo() {
+    if (!cur || cur.busy) return;
+    const last = cur.history.pop();
+    if (!last) return;
+    cur.m.set(last.e, { v: last.prev.v, g: !!last.prev.g });
+    cur.d = last.d;
+    cur.i = last.i;
+    draw();
+  }
+
+  function tap() {
+    const x = items()[cur.i];
+    if (isClip(x.it)) {
+      const v = stage.querySelector(".deck-card.live video");
+      if (v) v.paused ? play(v) : v.pause();
+    } else zoom.open([{ file: x.it.file, w: x.it.w, h: x.it.h, label: x.it.label ?? x.it.id, n: x.it.n }], 0);
+  }
+
+  // The card follows the finger, tilting; its word shows as it goes. Let go
+  // far enough and it is decided; not far enough and it comes back.
+  function drag(cardEl) {
+    let sx = 0;
+    let sy = 0;
+    let dx = 0;
+    let dy = 0;
+    let id = null;
+    let t0 = 0;
+    const words = () => {
+      const k = (v) => Math.max(0, Math.min(1, v / 90));
+      const up = -dy > Math.abs(dx);
+      cardEl.style.setProperty("--pick", String(up ? 0 : k(dx)));
+      cardEl.style.setProperty("--out", String(up ? 0 : k(-dx)));
+      cardEl.style.setProperty("--reshoot", String(up ? k(-dy) : 0));
+    };
+    const back = () => {
+      cardEl.style.transition = "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)";
+      cardEl.style.transform = "";
+      dx = dy = 0;
+      words();
+    };
+    cardEl.addEventListener("pointerdown", (ev) => {
+      if (ev.button > 0 || cur?.busy) return;
+      id = ev.pointerId;
+      sx = ev.clientX;
+      sy = ev.clientY;
+      dx = dy = 0;
+      t0 = Date.now();
+      cardEl.setPointerCapture(id);
+      cardEl.style.transition = "none";
+    });
+    cardEl.addEventListener("pointermove", (ev) => {
+      if (ev.pointerId !== id) return;
+      dx = ev.clientX - sx;
+      dy = ev.clientY - sy;
+      cardEl.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.05}deg)`;
+      words();
+    });
+    cardEl.addEventListener("pointerup", (ev) => {
+      if (ev.pointerId !== id) return;
+      id = null;
+      const far = Math.min(120, cardEl.offsetWidth * 0.25);
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+        back();
+        if (Date.now() - t0 < 500) tap();
+      } else if (-dy > 80 && -dy > Math.abs(dx)) decide("up");
+      else if (dx > far) decide("right");
+      else if (dx < -far) decide("left");
+      else back();
+    });
+    cardEl.addEventListener("pointercancel", (ev) => {
+      if (ev.pointerId !== id) return;
+      id = null;
+      back();
+    });
+  }
+
+  // Keys at a desk: the arrows decide, backspace undoes. Taken before the
+  // zoom's own keys, and left to the zoom while it is open over the deck.
+  document.addEventListener(
+    "keydown",
+    (ev) => {
+      if (!cur || !zoomEl.hidden) return;
+      if (ev.key === "ArrowRight") decide("right");
+      else if (ev.key === "ArrowLeft") decide("left");
+      else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        decide("up");
+      } else if (ev.key === "Backspace" || (ev.key === "z" && (ev.metaKey || ev.ctrlKey))) {
+        ev.preventDefault();
+        undo();
+      } else if (ev.key === "Escape") close();
+      else return;
+      ev.stopPropagation();
+    },
+    true,
+  );
+
+  return { open };
 })();
 
 // Draws the list. A brand is drawn again only when its post changed.

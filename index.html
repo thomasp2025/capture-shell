@@ -1011,6 +1011,47 @@ ol {
   flex: 1;
 }
 
+/* The wall of picks on the board: rows of one height that fill the width,
+   the last row left as it falls, as on the site. */
+.wall {
+  --row: 88px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.wall::after {
+  content: "";
+  flex-grow: 1000000;
+}
+.wall-tile {
+  position: relative;
+  flex-grow: calc(var(--ar) * 100);
+  width: calc(var(--ar) * var(--row));
+  aspect-ratio: var(--ar);
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-ground);
+  overflow: hidden;
+}
+.wall-tile img,
+.wall-tile video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.wall-tile .n {
+  top: 4px;
+  left: 4px;
+  font-size: 11px;
+}
+@media (min-width: 561px) {
+  .wall {
+    --row: 140px;
+  }
+}
+
 /* The swipe deck: one card full screen, the next behind it, three buttons
    under it. Each word shows as the card goes its way. */
 .deck {
@@ -1074,13 +1115,20 @@ ol {
   user-select: none;
   will-change: transform;
 }
-.deck-card.behind {
-  transform: translateY(10px) scale(0.96);
-  opacity: 0.5;
-  pointer-events: none;
+/* Only one card is ever in view; it comes in as the last one goes. */
+.deck-card {
+  animation: card-in 160ms var(--taste-ease);
 }
-.deck-card.behind .deck-caption {
-  visibility: hidden;
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    animation: none;
+  }
 }
 .deck-card.fill {
   width: min(100cqw, 1280px);
@@ -1111,6 +1159,88 @@ ol {
   object-fit: contain;
   pointer-events: none;
   -webkit-user-drag: none;
+}
+/* A faint edge, so a card the colour of the ground still has a shape. */
+.deck-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.deck-media .halves img {
+  position: absolute;
+  inset: 18% 12%;
+  width: 76%;
+  height: 64%;
+  object-fit: contain;
+}
+/* A colour fills its card. A face and a line of copy are set on the brand's
+   own ground, in its ink and face, sized to the card. */
+.deck-swatch {
+  position: absolute;
+  inset: 0;
+}
+.deck-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 4cqw;
+  padding: 9cqw;
+  background: var(--b-ground);
+  font-family: var(--b-face);
+  color: var(--b-ink);
+  container-type: inline-size;
+}
+.deck-media:has(.deck-frame) {
+  container-type: inline-size;
+}
+.deck-aa {
+  font-size: 30cqw;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.deck-family {
+  font-size: 7cqw;
+  line-height: 1.2;
+}
+.deck-sample {
+  margin: 2cqw 0 0;
+  font-size: 4.6cqw;
+  line-height: 1.35;
+  color: var(--b-soft);
+}
+.deck-line {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.deck-line.short {
+  font-size: 11cqw;
+}
+.deck-line.mid {
+  font-size: 8cqw;
+}
+.deck-line.long {
+  font-size: 6cqw;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.deck-stat {
+  font-size: 26cqw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.deck-stat-label {
+  font-size: 6.4cqw;
+  line-height: 1.25;
+  color: var(--b-soft);
 }
 .deck-media.page img {
   object-fit: cover;
@@ -1311,6 +1441,9 @@ ol {
   align-items: end;
   justify-items: center;
   background: var(--taste-scrim);
+}
+.note.clear {
+  background: none;
 }
 .note-panel {
   display: grid;
@@ -1811,10 +1944,12 @@ field.addEventListener("input", () => {
 });
 
 // The capture review page. Reads /runs.json (npm run preview; the phone page
-// reads GitHub instead) and draws each brand, newest first, top to bottom:
-// the header with approve and hold, the taste board, one rail per kind of
-// asset (screens in rails of like shots), the copy in the brand's own look,
-// and approve and hold again with the answer.
+// reads GitHub instead). It opens on the swipe: every asset, colour, face and
+// line of copy of the newest brand, one card at a time, nothing else in view.
+// What is picked makes the board. Under the swipe, each brand top to bottom:
+// the header with approve and hold, the board (colours, faces, the picks),
+// one rail per kind of asset, the copy in the brand's own look, and approve
+// and hold again with the answer.
 //
 // The job: decide per asset pick, alternative or out, mark what to shoot
 // again, flag a wrong colour or font, then approve or hold, in two minutes.
@@ -1982,9 +2117,9 @@ const short = (name) => name.split(" · ")[0];
 // device until the next post of the brand.
 function answerModel(r) {
   const key = `capture-answer:${r.brand}:${r.updated}`;
-  let state = { items: {}, brand: null };
+  let state = { items: {}, brand: null, seen: {} };
   try {
-    state = { items: {}, brand: null, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
+    state = { items: {}, brand: null, seen: {}, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
   } catch {}
   const entries = new Map();
   const listeners = new Set();
@@ -2001,16 +2136,26 @@ function answerModel(r) {
     get(e) {
       return { ...e.posted, ...state.items[e.key] };
     },
-    // A note (t) lives only with a reshoot: what the next try should fix.
+    // A note (t) lives only with a reshoot, a rewrite or a wrong value: what
+    // the next try should fix, or what the value should be.
     set(e, patch) {
       const next = { ...m.get(e), ...patch };
-      if (!next.g || !next.t) delete next.t;
+      if (!(next.g || next.v === "wrong") || !next.t) delete next.t;
       const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t;
       if (same) delete state.items[e.key];
       else state.items[e.key] = next;
       save();
       for (const f of e.views) f();
       for (const f of listeners) f(true);
+    },
+    // Swiped already: the swipe goes on from the first card not swiped.
+    seen(e) {
+      return !!state.seen[e.key];
+    },
+    see(e, on) {
+      if (on) state.seen[e.key] = 1;
+      else delete state.seen[e.key];
+      save();
     },
     setBrand(v) {
       state.brand = state.brand === v ? null : v;
@@ -2038,7 +2183,7 @@ function changes(m) {
       if (e.type === "asset") out[s.v].push(e);
       else if (e.type === "value") out[s.v === "wrong" ? "wrong" : "right"].push(e);
       else out[s.v === "out" ? "out" : "keep"].push(e);
-    }
+    } else if (e.type === "value" && s.v === "wrong" && s.t) out.wrong.push(e);
     if (s.g && (!e.posted.g || s.t)) out[e.type === "asset" ? "reshoot" : "rewrite"].push(e);
   }
   return out;
@@ -2230,9 +2375,27 @@ function reviewCard(r) {
     if (!m.brand && !changed) say("");
   });
 
-  // The decks: filled with the kinds below, opened from here and from each kind.
+  // The decks: filled below, kind by kind, then colours, faces and copy.
   const decks = [];
-  const swipeAll = h("button", { type: "button", class: "swipe-btn", onclick: () => deck.open(decks, 0, m) }, icon("cards"), h("span", {}, "Swipe through"));
+  const swipe = {
+    decks,
+    m,
+    left: () => decks.reduce((n, d) => n + d.items.filter((x) => !m.seen(x.e)).length, 0),
+    // From the first card not swiped yet; from the start when all are.
+    resume() {
+      for (let d = 0; d < decks.length; d++) {
+        const i = decks[d].items.findIndex((x) => !m.seen(x.e));
+        if (i >= 0) return deck.open(swipe, d, i);
+      }
+      deck.open(swipe, 0, 0);
+    },
+    board: () => taste.scrollIntoView({ block: "start" }),
+  };
+  const swipeAll = h("button", { type: "button", class: "swipe-btn", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
+  const swipeWord = () => {
+    const left = swipe.left();
+    swipeAll.lastChild.textContent = left ? `Swipe, ${left} left` : "Swipe again";
+  };
   const c = r.counts;
   const head = h(
     "header",
@@ -2296,8 +2459,10 @@ function reviewCard(r) {
   // --- The taste board, as on the site: swatches, the faces, the board.
   const t = r.taste;
   brandFonts(t.fonts.map((f) => f.family));
+  const valueCards = { colours: [], fonts: [] };
   const swatch = (col) => {
     const e = m.add({ key: `c:${col.role}`, n: col.n, type: "value", name: `${col.role} ${col.value}`, posted: { v: col.verdict } });
+    valueCards.colours.push({ e, colour: col });
     const value = h("span", { class: "value" }, col.value);
     const btn = h(
       "button",
@@ -2315,6 +2480,7 @@ function reviewCard(r) {
   };
   const face = (f) => {
     const e = m.add({ key: `f:${f.role}`, n: f.n, type: "value", name: `${f.role} ${f.family}`, posted: { v: f.verdict } });
+    valueCards.fonts.push({ e, font: f });
     const said = f.site ? `${f.role} · site ${f.site.join(", ")}` : f.role;
     const meta = h("span", { class: "value" }, said);
     const btn = h(
@@ -2331,35 +2497,49 @@ function reviewCard(r) {
     });
     return follow(h("li", { class: "specimen" }, btn), e);
   };
-  const [whole, ...pieces] = t.board;
+  const [whole] = t.board;
   const boardZoom = t.board.map((b) => ({ file: b.file, w: b.w, h: b.h, label: b.name }));
+  // The wall: what is picked, in page order, in rows of one height as on
+  // the site. It follows the picks as they change, in the swipe or below.
+  const wallItems = [];
+  const wallEl = h("div", { class: "wall", hidden: "" });
+  let wallKey = "";
+  const drawWall = () => {
+    const picks = wallItems.filter((x) => m.get(x.e).v === "pick");
+    const key = picks.map((x) => x.e.key).join("|");
+    if (key === wallKey) return;
+    wallKey = key;
+    const zl = [];
+    wallEl.replaceChildren(
+      ...picks.map((x) => {
+        const it = x.it;
+        const ar = it.h > 2.5 * it.w ? 4 / 3 : it.w / it.h;
+        const label = `${it.n} ${it.id}`;
+        let media;
+        if (isClip(it)) media = clip(it.file, it.thumb, label);
+        else {
+          const at = zl.length;
+          zl.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e: x.e });
+          media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zl, at, zoomChips) }, still(it.thumb ?? it.file, label));
+        }
+        return h("div", { class: "wall-tile", style: `--ar:${ar.toFixed(4)}` }, media, h("span", { class: "n" }, String(it.n)));
+      }),
+    );
+    wallEl.hidden = !picks.length;
+  };
+  m.on(drawWall);
   const taste = h(
     "section",
     { class: "card taste" },
-    h("h3", { class: "label" }, "Taste"),
+    h(
+      "div",
+      { class: "kind-head" },
+      h("h3", { class: "label" }, "Board"),
+      whole ? h("button", { type: "button", class: "swipe-chip", onclick: () => zoom.open(boardZoom, 0) }, "Canvas") : null,
+    ),
     t.colours.length ? h("ol", { class: "swatches" }, ...t.colours.map(swatch)) : null,
     t.fonts.length ? h("ol", { class: "specimens" }, ...t.fonts.map(face)) : null,
-    whole
-      ? h(
-          "button",
-          { type: "button", class: "board", style: `--a:${whole.w / whole.h}`, "aria-label": "The taste board, whole", onclick: () => zoom.open(boardZoom, 0) },
-          still(whole.file, whole.name),
-        )
-      : null,
-    pieces.length
-      ? rail(
-          null,
-          null,
-          pieces.map((p, i) =>
-            h(
-              "li",
-              { class: "piece" },
-              h("button", { type: "button", class: "piece-btn", style: `--a:${p.w / p.h}`, onclick: () => zoom.open(boardZoom, i + 1) }, still(p.thumb ?? p.file, p.name)),
-              h("span", { class: "piece-name" }, short(p.name)),
-            ),
-          ),
-        )
-      : null,
+    wallEl,
   );
 
   // The note of a reshoot under its card; a tap opens it to change.
@@ -2421,29 +2601,22 @@ function reviewCard(r) {
       const title = g.shot ? SHOT[g.shot] : null;
       return rail(title, title ? `${g.items.length}${p ? ` · ${p} picked` : ""}` : null, cells, g.gap ? h("p", { class: "gap" }, g.gap) : null);
     });
-    // Screens, product, recordings and frames are swiped; a logo is chosen on its card.
-    let swipe = null;
-    if (kind !== "logo") {
-      const at = decks.length;
-      decks.push({
-        title: KIND[kind],
-        items: gs.flatMap((g) => g.items.map((it) => ({ it, e: m.entries.get(`a:${kind}:${it.id}`), shot: g.shot ? SHOT[g.shot] : null }))),
-      });
-      swipe = h("button", { type: "button", class: "swipe-chip", onclick: () => deck.open(decks, at, m) }, "Swipe");
-    }
+    // Each kind is a deck of the swipe; a chip swipes it again from its start.
+    const at = decks.length;
+    const cardsOf = gs.flatMap((g) => g.items.map((it) => ({ it, kind, e: m.entries.get(`a:${kind}:${it.id}`), shot: g.shot ? SHOT[g.shot] : null })));
+    decks.push({ title: KIND[kind], type: "asset", items: cardsOf });
+    if (kind !== "logo") wallItems.push(...cardsOf);
+    const again = h("button", { type: "button", class: "swipe-chip", onclick: () => deck.open(swipe, at, 0) }, "Swipe");
     kinds.push(
       h(
         "section",
         { class: `card kind kind-${kind}` },
-        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "kind-tools" }, h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`), swipe)),
+        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "kind-tools" }, h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`), again)),
         ...rails,
       ),
     );
   }
 
-  const swipeCount = decks.reduce((n, d) => n + d.items.length, 0);
-  swipeAll.lastChild.textContent = `Swipe through ${swipeCount}`;
-  swipeAll.hidden = !swipeCount;
 
   // --- The copy, set as the ads would set it: the brand ground, ink and face.
   const lines = r.copy.map((l) =>
@@ -2548,6 +2721,10 @@ function reviewCard(r) {
     : null;
   const copy = lines.length ? h("section", { class: "card copy", style: look }, h("h3", { class: "label" }, "Copy"), hero, headlines, statGrid, wall, otherRows) : null;
 
+  if (valueCards.colours.length) decks.push({ title: "Colours", type: "value", items: valueCards.colours });
+  if (valueCards.fonts.length) decks.push({ title: "Fonts", type: "value", look, items: valueCards.fonts.map((x) => ({ ...x, sample: tag?.line.text })) });
+  if (lines.length) decks.push({ title: "Copy", type: "copy", look, items: lines.map((e) => ({ e, line: e.line })) });
+
   // --- The end: what changed, approve or hold again, the answer.
   const sumLine = h("p", { class: "summary" }, summary(m));
   const answerPre = h("pre", { class: "answer-text" }, answerText(r, m));
@@ -2556,9 +2733,14 @@ function reviewCard(r) {
 
   for (const e of m.entries.values()) for (const f of e.views) f();
   pressVerdicts();
+  drawWall();
+  swipeWord();
+  m.on(swipeWord);
   if (m.brand) say("Tap the verdict again to copy the answer.");
 
-  return h("article", { class: "review" }, head, taste, ...kinds, copy, foot);
+  const article = h("article", { class: "review" }, head, taste, ...kinds, copy, foot);
+  article.swipe = swipe;
+  return article;
 }
 
 function problemCard(p) {
@@ -2682,7 +2864,7 @@ const note = (() => {
 
   function sync() {
     mic.setAttribute("aria-pressed", String(!!rec));
-    ta.placeholder = rec ? "Listening" : ASK;
+    ta.placeholder = rec ? "Listening" : (cur?.ask ?? ASK);
   }
   function listen() {
     if (!Speech || rec) return;
@@ -2728,6 +2910,7 @@ const note = (() => {
       el.hidden = true;
       ta.blur();
       if (keep) c.onSave(ta.value.trim());
+      c.onClose?.();
     };
     const r = rec;
     rec = null;
@@ -2774,6 +2957,8 @@ const note = (() => {
       cur = o;
       title.replaceChildren(h("span", { class: "note-n" }, String(o.n)), h("span", { class: "note-name" }, o.name));
       ta.value = o.text ?? "";
+      // Over the swipe the card stays in plain view while the note is said.
+      el.classList.toggle("clear", !!o.clear);
       el.hidden = false;
       sync();
       lift();
@@ -2786,25 +2971,35 @@ const note = (() => {
   };
 })();
 
-// The swipe deck: one kind at a time, one card at a time, full screen.
-// Right picks, left is out, up is reshoot; undo steps back. A tap opens a
-// picture whole, or plays and pauses a clip. Each kind ends on what was
-// decided, with the next kind one tap away.
+// The swipe: the review starts here. Each deck in turn (the kinds of asset,
+// the colours, the faces, the copy), one card at a time, full screen, and
+// only that card: the next is loaded out of sight. Right keeps (pick, right,
+// keep), left drops (out, wrong, out), up asks again (reshoot, fix, rewrite)
+// with a note said while the card stays in view. Undo steps back. A tap opens
+// a picture whole or plays a clip. A deck ends on what was decided, with the
+// next deck one tap away and the board after the last.
+const DECK = {
+  asset: { left: "Out", up: "Reshoot", right: "Pick", icon: "regen", ask: "What should the next try fix?", do: { left: { v: "out", g: false }, right: { v: "pick", g: false }, up: { g: true } } },
+  value: { left: "Wrong", up: "Fix", right: "Right", icon: "mic", ask: "What should it be?", do: { left: { v: "wrong" }, right: { v: undefined }, up: { v: "wrong" } } },
+  copy: { left: "Out", up: "Rewrite", right: "Keep", icon: "regen", ask: "How should it read?", do: { left: { v: "out", g: false }, right: { v: undefined, g: false }, up: { v: undefined, g: true } } },
+};
+const FIELD = { tagline: "Tagline", "value prop": "Value prop", phrase: "Headline", stat: "Proof", customer: "Customer", proof: "Proof" };
 const deck = (() => {
   const zoomEl = document.getElementById("zoom");
   const bar = h("div", { class: "deck-top" });
   const stage = h("div", { class: "deck-stage" });
   const tools = h("div", { class: "deck-tools" });
-  const el = h("div", { class: "deck", hidden: "", role: "dialog", "aria-label": "Swipe through" }, bar, stage, tools);
+  const el = h("div", { class: "deck", hidden: "", role: "dialog", "aria-label": "Swipe" }, bar, stage, tools);
   document.body.append(el);
   const still_ = matchMedia("(prefers-reduced-motion: reduce)");
-  let cur = null; // { decks, d, i, history, m, busy }
-  const items = () => cur.decks[cur.d].items;
+  let cur = null; // { s, d, i, history, busy }
+  const dk = () => cur.s.decks[cur.d];
+  const items = () => dk().items;
 
-  function open(decks, d, m) {
-    if (!decks[d]?.items.length) return;
+  function open(s, d, i = 0) {
+    if (!s.decks[d]?.items.length) return;
     for (const v of document.querySelectorAll(".clip video")) v.pause();
-    cur = { decks, d, i: 0, history: [], m, busy: false };
+    cur = { s, d, i, history: [], busy: false };
     el.hidden = false;
     document.documentElement.style.overflow = "hidden";
     draw();
@@ -2820,81 +3015,120 @@ const deck = (() => {
   }
 
   // What a card is now, in a word.
-  function stateOf(e) {
-    const s = cur.m.get(e);
-    const changed = (s.v ?? null) !== (e.posted.v ?? null) || !!s.g !== !!e.posted.g;
-    if (s.g) return ["reshoot", "reshoot"];
-    if (s.v === "pick") return ["pick", changed ? "picked" : "capture pick"];
-    if (s.v === "out") return ["out", "out"];
-    return ["alternative", "alternative"];
+  function stateOf(type, e) {
+    const s = cur.s.m.get(e);
+    if (type === "asset") {
+      if (s.g) return ["reshoot", "reshoot"];
+      if (s.v === "pick") return ["pick", s.v === e.posted.v ? "capture pick" : "picked"];
+      if (s.v === "out") return ["out", "out"];
+      return ["alternative", "alternative"];
+    }
+    if (type === "value") return s.v === "wrong" ? ["out", s.t ? "to fix" : "wrong"] : ["pick", "right"];
+    if (s.g) return ["reshoot", "rewrite"];
+    return s.v === "out" ? ["out", "out"] : ["pick", "keep"];
   }
 
-  function card(x, live) {
-    const { it } = x;
-    const [state, word] = stateOf(x.e);
-    let media;
-    if (isClip(it)) {
-      const v = h("video", { muted: "", playsinline: "", loop: "", preload: "auto", "aria-label": `${it.n} ${it.id}` });
-      v.muted = true;
-      v.defaultMuted = true;
-      v.playsInline = true;
-      v.disablePictureInPicture = true;
-      media = h("div", { class: "deck-clip" }, v, it.thumb ? still(it.thumb, "") : null);
-      if (live) {
+  // The picture of a card, its shape, and the words under it.
+  function face(x, look) {
+    if (x.it) {
+      const it = x.it;
+      if (x.kind === "logo") return { media: h("span", { class: "halves" }, still(it.file, `${it.n} ${it.id}`)), ar: 1, cls: "logo", shot: x.shot, label: it.label ?? it.id };
+      let media;
+      if (isClip(it)) {
+        const v = h("video", { muted: "", playsinline: "", loop: "", preload: "auto", "aria-label": `${it.n} ${it.id}` });
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.disablePictureInPicture = true;
+        media = h("div", { class: "deck-clip" }, v, it.thumb ? still(it.thumb, "") : null);
         v.addEventListener("playing", () => media.classList.add("shown"));
         v.dataset.wanted = "1";
         arm(v, it.file);
         if (v.getAttribute("src")) play(v);
+      } else {
+        // The card picture first, the full one as soon as it is here.
+        const img = still(it.thumb ?? it.file, `${it.n} ${it.id}`);
+        img.draggable = false;
+        urlOf(it.file).then((url) => {
+          if (!url) return;
+          const full = new Image();
+          full.onload = () => (img.src = url);
+          full.src = url;
+        });
+        media = img;
       }
-    } else {
-      // The card picture first, the full one as soon as it is here.
-      const img = still(it.thumb ?? it.file, `${it.n} ${it.id}`);
-      img.draggable = false;
-      urlOf(it.file).then((url) => {
-        if (!url) return;
-        const full = new Image();
-        full.onload = () => (img.src = url);
-        full.src = url;
-      });
-      media = img;
+      const page = it.h > 2.5 * it.w;
+      return { media, ar: it.w && it.h ? it.w / it.h : 4 / 3, cls: page ? "page" : "", fill: page, score: it.score, shot: x.shot, label: it.label ?? it.id };
     }
-    // The card takes the shape of its picture, as large as the stage
-    // allows; a full page fills the stage from its top.
-    const page = it.h > 2.5 * it.w;
-    const ar = it.w && it.h ? it.w / it.h : 4 / 3;
+    if (x.colour) return { media: h("span", { class: "deck-swatch", style: `background:${x.colour.value}` }), ar: 1, shot: x.colour.role, label: x.colour.value };
+    if (x.font) {
+      const f = x.font;
+      const ff = `font-family:"${f.family}", var(--taste-sans)`;
+      return {
+        media: h("div", { class: "deck-frame deck-font", style: look }, h("span", { class: "deck-aa", style: ff }, "Aa"), h("span", { class: "deck-family", style: ff }, f.family), x.sample ? h("p", { class: "deck-sample", style: ff }, x.sample) : null),
+        ar: 4 / 3,
+        shot: f.role,
+        label: f.site ? `site ${f.site.join(", ")}` : f.family,
+      };
+    }
+    // A line of copy, set in the brand's own ground, ink and face.
+    const l = x.line;
+    const size = l.text.length <= 40 ? "short" : l.text.length <= 90 ? "mid" : "long";
+    const fmt = (st) => `${st.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}${st.unit ?? ""}`;
+    const body = l.stat
+      ? [h("span", { class: "deck-stat" }, fmt(l.stat)), h("span", { class: "deck-stat-label" }, l.stat.label)]
+      : [h("p", { class: `deck-line ${l.field === "customer" ? "short" : size}` }, l.text)];
+    return { media: h("div", { class: "deck-frame deck-copy", style: look }, ...body), ar: 4 / 5, shot: FIELD[l.field] ?? l.field, label: l.stat ? l.text : "" };
+  }
+
+  function card(x) {
+    const type = dk().type;
+    const W = DECK[type];
+    const [state, word] = stateOf(type, x.e);
+    const f = face(x, dk().look);
     return h(
       "div",
-      { class: `deck-card ${live ? "live" : "behind"}${page ? " fill" : ""}`, style: `--ar: ${ar.toFixed(4)}` },
+      { class: `deck-card${f.fill ? " fill" : ""}`, style: `--ar: ${f.ar.toFixed(4)}` },
       h(
         "div",
-        { class: `deck-media${page ? " page" : ""}` },
-        media,
-        h("span", { class: "n" }, String(it.n)),
-        typeof it.score === "number" ? h("span", { class: "score" }, it.score.toFixed(2)) : null,
-        h("span", { class: "stamp stamp-pick" }, "Pick"),
-        h("span", { class: "stamp stamp-out" }, "Out"),
-        h("span", { class: "stamp stamp-reshoot" }, "Reshoot"),
+        { class: `deck-media${f.cls ? ` ${f.cls}` : ""}` },
+        f.media,
+        h("span", { class: "n" }, String(x.e.n)),
+        typeof f.score === "number" ? h("span", { class: "score" }, f.score.toFixed(2)) : null,
+        h("span", { class: "stamp stamp-pick" }, W.right),
+        h("span", { class: "stamp stamp-out" }, W.left),
+        h("span", { class: "stamp stamp-reshoot" }, W.up),
       ),
       h(
         "div",
         { class: "deck-caption" },
-        h("p", { class: "deck-label" }, x.shot ? h("span", { class: "deck-shot" }, x.shot) : null, h("span", { class: "id" }, it.label ?? it.id)),
+        h("p", { class: "deck-label" }, f.shot ? h("span", { class: "deck-shot" }, f.shot) : null, h("span", { class: "id" }, f.label)),
         h("span", { class: `deck-state ${state}` }, word),
       ),
     );
   }
 
-  function button(kind, word, name, dir) {
-    return h("button", { type: "button", class: `deck-btn ${kind}`, onclick: () => decide(dir) }, icon(name), h("span", {}, word));
+  // The next card's pictures load out of sight, so it shows at once.
+  function preload(x) {
+    if (!x?.it || isClip(x.it)) return;
+    for (const src of new Set([x.it.thumb, x.it.file])) {
+      if (src)
+        urlOf(src).then((u) => {
+          if (u) new Image().src = u;
+        });
+    }
+  }
+
+  function button(cls, word, name, dir) {
+    return h("button", { type: "button", class: `deck-btn ${cls}`, onclick: () => decide(dir) }, icon(name), h("span", {}, word));
   }
 
   function draw() {
     stop();
-    const dk = cur.decks[cur.d];
-    const list = dk.items;
-    const at = Math.min(cur.i + 1, list.length);
+    const list = items();
+    const W = DECK[dk().type];
     bar.replaceChildren(
-      h("p", { class: "deck-title" }, dk.title, h("span", { class: "count" }, `${at} / ${list.length}`)),
+      h("p", { class: "deck-title" }, dk().title, h("span", { class: "count" }, `${Math.min(cur.i + 1, list.length)} / ${list.length}`)),
       h(
         "span",
         { class: "deck-top-tools" },
@@ -2909,25 +3143,33 @@ const deck = (() => {
       return;
     }
     tools.hidden = false;
-    const next = list[cur.i + 1];
-    if (next) stage.append(card(next, false));
-    const live = card(list[cur.i], true);
+    const live = card(list[cur.i]);
     stage.append(live);
     drag(live);
-    tools.replaceChildren(button("out", "Out", "close", "left"), button("reshoot", "Reshoot", "regen", "up"), button("pick", "Pick", "check", "right"));
+    tools.replaceChildren(button("out", W.left, "close", "left"), button("reshoot", W.up, W.icon, "up"), button("pick", W.right, "check", "right"));
+    preload(list[cur.i + 1] ?? cur.s.decks[cur.d + 1]?.items[0]);
   }
 
-  // The end of a kind: what was decided, then the next kind or back.
+  // The end of a deck: what was decided, then the next deck, or the board.
   function done() {
-    const dk = cur.decks[cur.d];
-    const n = { pick: 0, out: 0, reshoot: 0, alternative: 0 };
-    for (const x of dk.items) n[stateOf(x.e)[0]]++;
-    const sum = [`${n.pick} picked`, `${n.out} out`, n.reshoot ? `${n.reshoot} to reshoot` : null, n.alternative ? `${n.alternative} left as alternatives` : null].filter(Boolean).join(" · ");
-    const nextDeck = cur.decks[cur.d + 1];
+    const type = dk().type;
+    const n = new Map();
+    for (const x of items()) {
+      const [, word] = stateOf(type, x.e);
+      const w = word === "capture pick" ? "picked" : word;
+      n.set(w, (n.get(w) ?? 0) + 1);
+    }
+    const sum = [...n].map(([w, c]) => `${c} ${w}`).join(" · ");
+    const nextDeck = cur.s.decks[cur.d + 1];
+    const toBoard = () => {
+      const s = cur.s;
+      close();
+      s.board();
+    };
     return h(
       "div",
       { class: "deck-done" },
-      h("p", { class: "deck-done-title" }, `${dk.title} done`),
+      h("p", { class: "deck-done-title" }, `${dk().title} done`),
       h("p", { class: "deck-done-sum" }, sum),
       h(
         "div",
@@ -2948,7 +3190,7 @@ const deck = (() => {
               h("span", {}, `Next: ${nextDeck.title}, ${nextDeck.items.length}`),
             )
           : null,
-        h("button", { type: "button", class: "verdict-btn", onclick: close }, nextDeck ? "Back to the page" : "Done"),
+        h("button", { type: "button", class: nextDeck ? "verdict-btn" : "swipe-btn", onclick: toBoard }, "See the board"),
       ),
     );
   }
@@ -2956,12 +3198,43 @@ const deck = (() => {
   function decide(dir) {
     if (!cur || cur.busy || cur.i >= items().length) return;
     const x = items()[cur.i];
-    cur.history.push({ d: cur.d, i: cur.i, e: x.e, prev: cur.m.get(x.e) });
-    const m = cur.m;
-    m.set(x.e, dir === "right" ? { v: "pick", g: false } : dir === "left" ? { v: "out", g: false } : { g: true });
-    if (dir === "up") note.open({ n: x.it.n, name: x.e.name, text: m.get(x.e).t, talk: true, onSave: (t) => m.set(x.e, { t }) });
-    const live = stage.querySelector(".deck-card.live");
+    const W = DECK[dk().type];
+    const m = cur.s.m;
+    cur.history.push({ d: cur.d, i: cur.i, e: x.e, prev: m.get(x.e), seen: m.seen(x.e) });
+    m.see(x.e, true);
+    m.set(x.e, W.do[dir]);
+    if (dir !== "up") return fly(dir);
+    // Up: the card comes back to its place and stays while the note is said;
+    // it goes when the note is saved or skipped.
+    const live = stage.querySelector(".deck-card");
+    cur.busy = true;
+    if (live) {
+      live.style.transition = "transform 200ms cubic-bezier(0.4, 0, 0.2, 1)";
+      live.style.transform = "";
+      for (const k of ["--pick", "--out", "--reshoot"]) live.style.removeProperty(k);
+      live.classList.add("going-up");
+    }
+    const c = cur;
+    note.open({
+      n: x.e.n,
+      name: x.e.name,
+      ask: W.ask,
+      text: m.get(x.e).t,
+      talk: true,
+      clear: true,
+      onSave: (t) => m.set(x.e, { t }),
+      onClose: () => {
+        if (cur !== c) return;
+        cur.busy = false;
+        fly("up");
+      },
+    });
+  }
+
+  function fly(dir) {
+    const live = stage.querySelector(".deck-card");
     const next = () => {
+      if (!cur) return;
       cur.busy = false;
       cur.i++;
       draw();
@@ -2982,7 +3255,8 @@ const deck = (() => {
     if (!cur || cur.busy) return;
     const last = cur.history.pop();
     if (!last) return;
-    cur.m.set(last.e, { v: last.prev.v, g: !!last.prev.g, t: last.prev.t });
+    cur.s.m.see(last.e, last.seen);
+    cur.s.m.set(last.e, { v: last.prev.v, g: !!last.prev.g, t: last.prev.t });
     cur.d = last.d;
     cur.i = last.i;
     draw();
@@ -2990,8 +3264,9 @@ const deck = (() => {
 
   function tap() {
     const x = items()[cur.i];
+    if (!x.it || x.kind === "logo") return;
     if (isClip(x.it)) {
-      const v = stage.querySelector(".deck-card.live video");
+      const v = stage.querySelector(".deck-card video");
       if (v) v.paused ? play(v) : v.pause();
     } else zoom.open([{ file: x.it.file, w: x.it.w, h: x.it.h, label: x.it.label ?? x.it.id, n: x.it.n }], 0);
   }
@@ -3055,7 +3330,7 @@ const deck = (() => {
   }
 
   // Keys at a desk: the arrows decide, backspace undoes. Taken before the
-  // zoom's own keys, and left to the zoom while it is open over the deck.
+  // zoom's own keys, and left alone while the zoom or a note is open.
   document.addEventListener(
     "keydown",
     (ev) => {
@@ -3107,7 +3382,17 @@ function render(data) {
     }
   }
   empty.hidden = items.length > 0;
+  // Once a load: the swipe of the newest brand opens by itself while it has
+  // cards not swiped yet.
+  if (!started) {
+    const first = [...list.children].find((el) => el.swipe);
+    if (first) {
+      started = true;
+      if (first.swipe.left()) first.swipe.resume();
+    }
+  }
 }
+let started = false;
 
 function drop(el) {
   for (const v of el.querySelectorAll("video")) seen.unobserve(v);

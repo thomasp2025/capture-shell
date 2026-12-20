@@ -201,33 +201,29 @@ ol {
   pointer-events: none;
 }
 
-/* The header: the brand, its numbers, approve and hold. */
-.brand-id {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
+/* The brand's wordmark on its own ground, at the top right of the board;
+   its name where it has no wordmark. */
 .wordmark {
   flex: none;
   display: grid;
   place-items: center;
-  height: 52px;
-  padding: 0 14px;
+  height: 40px;
+  padding: 0 12px;
   border-radius: var(--taste-radius-inner);
   background: var(--b-ground);
 }
 .wordmark img {
   display: block;
-  height: 22px;
+  height: 18px;
   width: auto;
   max-width: 120px;
   object-fit: contain;
 }
-.brand-name {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+.brand-word {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--taste-ink);
 }
 .name {
   margin: 0;
@@ -239,33 +235,27 @@ ol {
   color: var(--taste-ink);
   overflow-wrap: anywhere;
 }
-.branch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
-  margin: 0;
-  font-family: var(--taste-mono);
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--taste-ink-faint);
-}
-.branch code {
-  font: inherit;
-  color: var(--taste-ink-soft);
-}
-.branch a {
-  color: var(--taste-ink-soft);
-  text-decoration: none;
-}
 .verdict {
   display: grid;
   gap: 8px;
 }
 .verdict-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.4fr 1fr 1fr;
   gap: 8px;
+}
+.swipe-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.swipe-again .icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 .verdict-btn {
   height: 44px;
@@ -917,7 +907,7 @@ ol {
 /* The wall of picks on the board: rows of one height that fill the width,
    the last row left as it falls, as on the site. */
 .wall {
-  --row: 88px;
+  --row: 132px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -973,33 +963,66 @@ ol {
 .board {
   gap: 22px;
 }
-.board-tabs {
+/* The head of the board stays at the top while the board scrolls: the
+   switch on the left; undo, redo and the wordmark on the right. */
+.board-head {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 5;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -16px -16px 0;
+  padding: 16px 16px 12px;
+  border-radius: var(--taste-radius) var(--taste-radius) 0 0;
+  background: var(--taste-panel);
 }
-.board-tab {
+.board-tools {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--taste-radius-control);
-  background: none;
-  font-family: var(--taste-mono);
-  font-size: 11px;
-  line-height: 28px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--taste-ink-faint);
-  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
 }
-.board-tab[aria-pressed="true"] {
+.board-tools .wordmark {
+  margin-left: 6px;
+}
+/* Board or out: one track, two halves, an ink light that slides to the
+   chosen half. */
+.board-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: calc(var(--taste-radius-control) + 3px);
   background: var(--taste-track);
-  color: var(--taste-ink);
 }
-.board-tab .count {
-  color: inherit;
+.board-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-ink);
+  transition: transform 200ms var(--taste-ease);
+}
+.board-switch[data-at="out"]::before {
+  transform: translateX(100%);
+}
+.board-switch button {
+  position: relative;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--taste-ink-soft);
+  transition: color 150ms var(--taste-ease);
+}
+.board-switch button[aria-pressed="true"] {
+  color: var(--taste-ground);
 }
 .board-body {
   display: grid;
@@ -1052,7 +1075,7 @@ ol {
 }
 @media (min-width: 561px) {
   .wall {
-    --row: 140px;
+    --row: 200px;
   }
 }
 
@@ -1098,23 +1121,6 @@ ol {
 .arrow[disabled] {
   opacity: 0.35;
   cursor: default;
-}
-/* The page's undo and redo: top right, over the page, while there is
-   anything to take back or do again. */
-.page-tools {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 12px);
-  right: calc(env(safe-area-inset-right) + 12px);
-  z-index: 15;
-  display: flex;
-  gap: 6px;
-  padding: 4px;
-  border-radius: calc(var(--taste-radius-control) + 4px);
-  background: var(--taste-ground);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-.page-tools[hidden] {
-  display: none;
 }
 /* The stage is measured so a card can fit its picture in it, wide or tall. */
 /* On a phone the picture runs edge to edge; its words take one line under it. */
@@ -1695,7 +1701,6 @@ ol {
     color: var(--taste-ink);
   }
   .verdict-btn:hover,
-  .board-tab:hover,
   .arrow:hover {
     background: var(--taste-selected);
     color: var(--taste-ink);
@@ -1727,7 +1732,8 @@ ol {
     opacity: 1;
   }
   .pal-add:hover,
-  .fnt-add:hover {
+  .fnt-add:hover,
+  .board-switch button:hover:not([aria-pressed="true"]) {
     color: var(--taste-ink);
   }
   .lineup [contenteditable]:hover:not(:focus) {
@@ -1741,6 +1747,10 @@ ol {
   }
   .lineup {
     padding: 22px 24px 20px;
+  }
+  .board-head {
+    margin: -20px -20px 0;
+    padding: 20px 20px 12px;
   }
 }
 
@@ -2074,9 +2084,10 @@ field.addEventListener("input", () => {
 // reads GitHub instead). It opens on the swipe: every asset of the newest
 // brand, one card at a time, nothing else in view, then its colors, faces,
 // copy and statistics, each lined up on one screen. What is kept makes the
-// board: one card under a slim header, part by part (colors, faces, logo,
-// screens by shot, the other kinds, copy, statistics), approve and hold at
-// its foot. What is out waits on the out board, each with a way back.
+// board, alone: one card, the brand's wordmark at its top right, part by
+// part (colors, faces, logo, screens by shot, the other kinds, copy,
+// statistics), the swipe, approve and hold at its foot. What is out waits on
+// the out board, a switch away, each with a way back.
 //
 // Every change is a command: undo and redo at the top right take it back or
 // do it again. Every choice stays on this device; approve or hold copies the
@@ -2127,16 +2138,6 @@ function icon(name) {
   s.innerHTML = ICONS[name];
   return s;
 }
-
-function ago(iso) {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  if (m < 60 * 24) return `${Math.round(m / 60)}h ago`;
-  return day(iso);
-}
-const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-const host = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 // A clip pauses when it leaves the screen. It plays only on a tap.
 const seen = new IntersectionObserver(
@@ -2684,7 +2685,7 @@ function reviewCard(r) {
     for (const f of e.views.slice(before)) f.zoom = true;
     return el;
   };
-  // --- The header: the brand, its site, when it was posted, the swipe.
+  // --- The brand's wordmark, for the top right of the board.
   const logos = r.groups.find((g) => g.kind === "logo")?.items ?? [];
   const mark = logos.find((i) => i.id === "wordmark") ?? logos.find((i) => i.id === "header") ?? logos.find((i) => i.verdict === "pick") ?? logos[0];
   const look = brandLook(r.taste);
@@ -2757,32 +2758,12 @@ function reviewCard(r) {
       board.scrollIntoView({ block: "start" });
     },
   };
-  const swipeAll = h("button", { type: "button", class: "swipe-btn", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
+  const swipeAll = h("button", { type: "button", class: "verdict-btn swipe-again", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
   const swipeWord = () => {
     const left = swipe.left();
     swipeAll.lastChild.textContent = left ? `Swipe, ${left} left` : "Swipe again";
   };
-  const head = h(
-    "header",
-    { class: "card brand-head" },
-    h(
-      "div",
-      { class: "brand-id" },
-      mark ? h("span", { class: "wordmark", style: look }, still(mark.file, `${r.name} ${mark.id}`)) : null,
-      h(
-        "div",
-        { class: "brand-name" },
-        h("h2", { class: "name" }, r.name),
-        h(
-          "p",
-          { class: "branch" },
-          r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, host(r.url)) : null,
-          h("time", { datetime: r.updated, title: new Date(r.updated).toLocaleString() }, `posted ${ago(r.updated)}`),
-        ),
-      ),
-    ),
-    swipeAll,
-  );
+  const brandMark = mark ? h("span", { class: "wordmark", style: look, title: r.name }, still(mark.file, `${r.name} ${mark.id}`)) : h("span", { class: "brand-word" }, r.name);
 
   // --- The board, as on the site: the colors in a line, the faces in a
   // line, and the wall of picks. x takes a color or a face out of its line
@@ -2929,8 +2910,6 @@ function reviewCard(r) {
       );
     });
   };
-  const [whole] = t.board;
-  const boardZoom = t.board.map((b) => ({ file: b.file, w: b.w, h: b.h, label: b.name }));
 
   // --- The assets: each kind a deck of the swipe, and parts of the board:
   // screens by shot, the other kinds by kind, the logo first.
@@ -3152,9 +3131,9 @@ function reviewCard(r) {
   if (hero.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: () => copyLineup("hero") });
   if (stats.length) decks.push({ title: "Statistics", type: "panel", key: "step:stats", make: () => copyLineup("stats") });
 
-  // --- The board: all that is kept, in one card, part by part; or, a tab
-  // away, all that is out, each with + to bring it back. Approve and hold
-  // at its foot.
+  // --- The board: all that is kept, in one card, part by part; or, a switch
+  // away, all that is out, each with + to bring it back. The swipe, approve
+  // and hold at its foot.
   let mode = "board";
   const outNow = () =>
     [...m.entries.values()].filter((e) => {
@@ -3210,16 +3189,26 @@ function reviewCard(r) {
       wall.replaceChildren(...list.map((x) => boardTile(x, out, zl)));
     });
   };
-  const outCount = h("span", { class: "count" });
-  const tabs = [h("button", { type: "button", class: "board-tab", onclick: () => show("board") }, "Board"), h("button", { type: "button", class: "board-tab", onclick: () => show("out") }, "Out", outCount)];
-  m.on(() => (outCount.textContent = String(outNow())));
-  outCount.textContent = String(outNow());
+  // Board or out: two halves, the chosen one lit, the light sliding over.
+  const tabs = ["board", "out"].map((k) => h("button", { type: "button", "aria-pressed": "false", onclick: () => show(k) }, k === "board" ? "Board" : "Out"));
+  const switcher = h("div", { class: "board-switch", role: "group", "aria-label": "Board or out" }, ...tabs);
+  // Undo and redo at the top right, beside the wordmark, in the head that
+  // stays at the top while the board scrolls.
+  const undoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => edits.undo() }, icon("undo"));
+  const redoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Redo", title: "Redo", onclick: () => edits.redo() }, icon("redo"));
+  const syncUndo = () => {
+    undoBtn.disabled = !edits.canUndo();
+    redoBtn.disabled = !edits.canRedo();
+  };
+  edits.on(syncUndo);
+  syncUndo();
   const body = h("div", { class: "board-body" });
   function show(k) {
     mode = k;
     const out = k === "out";
     tabs[0].setAttribute("aria-pressed", String(!out));
     tabs[1].setAttribute("aria-pressed", String(out));
+    switcher.dataset.at = k;
     const anyGone = (list) => list.some(({ e }) => m.get(e).v === "wrong");
     const none = h("p", { class: "board-none" }, "Nothing is out");
     body.replaceChildren(
@@ -3236,9 +3225,9 @@ function reviewCard(r) {
   const board = h(
     "section",
     { class: "card board" },
-    h("div", { class: "board-tabs" }, ...tabs, whole ? h("button", { type: "button", class: "board-tab", onclick: () => zoom.open(boardZoom, 0) }, "Canvas") : null),
+    h("div", { class: "board-head" }, switcher, h("div", { class: "board-tools" }, undoBtn, redoBtn, brandMark)),
     body,
-    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...verdicts), status, answerBox),
+    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, swipeAll, ...verdicts), status, answerBox),
   );
   show("board");
 
@@ -3248,7 +3237,7 @@ function reviewCard(r) {
   m.on(swipeWord);
   if (m.brand) say("Tap again to copy");
 
-  const article = h("article", { class: "review" }, head, board);
+  const article = h("article", { class: "review" }, board);
   article.swipe = swipe;
   return article;
 }
@@ -4049,18 +4038,9 @@ const deck = (() => {
   return { open, where: () => (cur ? { s: cur.s, d: cur.d, i: cur.i } : null) };
 })();
 
-// The page's own undo and redo, at the top right while there is anything to
-// take back or do again; the swipe has its own in the same place.
+// Cmd Z and shift cmd Z on the page, as the undo and redo of the board;
+// the swipe takes its own keys first.
 (() => {
-  const undo = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => edits.undo() }, icon("undo"));
-  const redo = h("button", { type: "button", class: "arrow", "aria-label": "Redo", title: "Redo", onclick: () => edits.redo() }, icon("redo"));
-  const el = h("div", { class: "page-tools", hidden: "" }, undo, redo);
-  document.body.append(el);
-  edits.on(() => {
-    undo.disabled = !edits.canUndo();
-    redo.disabled = !edits.canRedo();
-    el.hidden = undo.disabled && redo.disabled;
-  });
   document.addEventListener("keydown", (ev) => {
     if (!(ev.metaKey || ev.ctrlKey) || typing(ev.target) || note.isOpen() || picker.isOpen()) return;
     const k = ev.key.toLowerCase();
@@ -4125,16 +4105,11 @@ async function load() {
   return shellLoad();
 }
 
-// Keeps "posted 18m ago" true without a reload.
-function tick() {
-  for (const t of list.querySelectorAll("time")) t.textContent = `posted ${ago(t.getAttribute("datetime"))}`;
-}
 
 load();
 setInterval(() => {
   if (document.visibilityState === "visible") load();
 }, 15000);
-setInterval(tick, 30000);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") load();
 });

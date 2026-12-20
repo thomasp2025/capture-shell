@@ -319,20 +319,8 @@ ol {
   color: var(--taste-ink-soft);
 }
 
-/* The taste board, as on the site: a chip per colour, the faces set in
-   themselves, the board whole, then its pieces. A tap marks a value wrong. */
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-  gap: 12px 8px;
-}
-.swatch-btn,
-.specimen-btn,
-.board,
-.piece-btn,
 .shot,
-.clip,
-.name-btn {
+.clip {
   display: block;
   width: 100%;
   padding: 0;
@@ -340,116 +328,155 @@ ol {
   background: none;
   text-align: left;
 }
-.swatch-btn {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
+
+/* The board, as on the site. The colours stand in one line of tall bars,
+   their role and value set upright; the faces in one line of cards. An x
+   in the corner takes one out (on a touch screen it always shows), + adds. */
+.palette {
+  display: flex;
+  gap: 4px;
+  height: 168px;
+  margin-top: 14px;
 }
-.chip {
+.pal {
   position: relative;
-  display: block;
-  aspect-ratio: 1;
-  margin-bottom: 6px;
-  border-radius: var(--taste-radius-inner);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  transition: opacity 150ms var(--taste-ease);
-}
-.chip .n {
-  top: 4px;
-  left: 4px;
-  font-size: 12px;
-}
-.role {
+  flex: 1 1 0;
   min-width: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--taste-ink-body);
-  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--c);
+  color: var(--t);
+  overflow: hidden;
+  transition: flex-basis 150ms var(--taste-ease), opacity 150ms var(--taste-ease);
 }
-.value {
-  min-width: 0;
+.pal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.pal-text {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
   font-family: var(--taste-mono);
   font-size: 11px;
   line-height: 16px;
-  color: var(--taste-ink-faint);
-  overflow-wrap: anywhere;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
 }
-[aria-pressed="true"] > .value {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.pal-n,
+.pal-role {
+  opacity: 0.62;
+}
+.pal.gone {
+  flex: 0 0 26px;
+  opacity: 0.35;
+}
+.pal.gone .pal-text {
+  display: none;
+}
+.pal-add {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  background: var(--taste-track);
+  color: var(--taste-ink-soft);
+}
+.pal-add::after {
+  display: none;
+}
+.x-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--taste-scrim);
   color: var(--taste-ink);
+  transition: opacity 150ms var(--taste-ease), background-color 150ms var(--taste-ease);
 }
-.swatch.is-out .chip {
-  opacity: 0.3;
+.x-btn .icon {
+  width: 14px;
+  height: 14px;
 }
-.specimens {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 4px)), 1fr));
+.pal .x-btn {
+  top: 4px;
+  right: 50%;
+  margin-right: -12px;
+}
+.pal.gone .x-btn {
+  top: 8px;
+}
+.fonts {
+  display: flex;
   gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.specimen-btn {
+.fonts::-webkit-scrollbar {
+  display: none;
+}
+.fnt {
   position: relative;
+  flex: 1 0 140px;
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: 4px;
   min-width: 0;
-  padding: 30px 14px 12px;
+  padding: 14px 16px 16px;
+  border: 0;
   border-radius: var(--taste-radius-inner);
   background: var(--taste-track);
-}
-.specimen-btn .n {
-  top: 8px;
-  left: 8px;
-  font-size: 12px;
-}
-.face {
-  min-width: 0;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 400;
   color: var(--taste-ink);
-  overflow-wrap: anywhere;
+  text-align: left;
+  transition: opacity 150ms var(--taste-ease);
 }
-.specimen.is-out .face {
-  opacity: 0.3;
-  text-decoration: line-through;
+.fnt-aa {
+  font-size: 44px;
+  line-height: 52px;
+  letter-spacing: -0.02em;
 }
-.board {
-  max-width: 560px;
-}
-.board img {
-  display: block;
-  width: 100%;
-  aspect-ratio: var(--a, 1.333);
-  object-fit: cover;
-  border-radius: var(--taste-radius-inner);
-  background: var(--taste-ground);
-  cursor: zoom-in;
-}
-.piece {
-  display: grid;
-  gap: 6px;
-  width: max-content;
-  max-width: 260px;
-}
-.piece-btn img {
-  display: block;
-  height: 120px;
-  width: calc(120px * var(--a, 1.333));
-  max-width: 260px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: var(--taste-radius-control);
-  background: var(--taste-ground);
-  cursor: zoom-in;
-}
-.piece-name {
-  min-width: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--taste-ink-soft);
+.fnt-name {
+  font-size: 16px;
+  line-height: 22px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.fnt-role {
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--taste-ink-soft);
+}
+.fnt.gone {
+  opacity: 0.35;
+}
+.fnt.gone .fnt-aa,
+.fnt.gone .fnt-name {
+  text-decoration: line-through;
+}
+.fnt-add {
+  flex: 0 0 120px;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--taste-ink-soft);
 }
 
 /* A kind of asset: its label, then one rail per kind, or per shot. */
@@ -661,17 +688,36 @@ ol {
   opacity: 0.5;
 }
 /* A logo on a dark half and a light half, so a mark of either ink reads. */
+/* A logo twice: on the dark half and on the light half. Its own colours
+   where they show; a plain white or black copy where they would not. */
 .halves {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--taste-ground) 50%, var(--taste-ink) 50%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
+.half {
+  position: relative;
+}
+.half.dark {
+  background: var(--taste-ground);
+}
+.half.light {
+  background: var(--taste-ink);
+}
+.halves img,
 .media .halves img {
   position: absolute;
-  inset: 18% 12%;
-  width: 76%;
-  height: 64%;
+  inset: 16%;
+  width: 68%;
+  height: 68%;
   object-fit: contain;
+}
+.halves[data-tone="light"] .half.light img {
+  filter: brightness(0);
+}
+.halves[data-tone="dark"] .half.dark img {
+  filter: brightness(0) invert(1);
 }
 .meta {
   display: flex;
@@ -751,175 +797,167 @@ ol {
   background: var(--taste-ground);
 }
 
-/* The copy, as the ads would set it: the brand ground, ink and face. */
-.frame {
-  position: relative;
+/* The copy, lined up on the brand's own ground, in its ink and face: hero
+   statements as rows, statistics as tiles with a big number. */
+.lineup {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 18px 16px 16px;
   border-radius: var(--taste-radius-inner);
   background: var(--b-ground);
   color: var(--b-ink);
   font-family: var(--b-face);
 }
-.frame .n {
-  top: 8px;
-  left: 8px;
-  font-family: var(--taste-sans);
-  font-size: 13px;
+.lineup-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--b-soft);
 }
-.frame-logo img {
-  display: block;
-  height: 22px;
-  width: auto;
-  max-width: 110px;
-  object-fit: contain;
+.lineup-title:first-child {
+  margin-top: 0;
 }
-.copy-hero {
+.lineup-title .count {
+  color: var(--b-soft);
+  opacity: 0.7;
+}
+.cl-list {
   display: grid;
   gap: 2px;
 }
-.hero {
+.cl {
+  position: relative;
   display: grid;
-  align-content: end;
-  gap: 12px;
-  min-height: 220px;
-  padding: 20px 20px 22px;
-}
-.hero .frame-logo {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-}
-.tagline {
-  margin: 48px 0 0;
-  max-width: 620px;
-  font-size: 28px;
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.vp {
-  margin: 0;
-  max-width: 560px;
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--b-soft);
-  text-wrap: pretty;
-}
-.vp .rep {
-  opacity: 0.4;
-}
-.tagline.is-out,
-.vp.is-out,
-.headline.is-out .frame,
-.stat.is-out .frame {
-  opacity: 0.3;
-}
-.line-row,
-.proof-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 2px 0;
-}
-.line-n {
-  font-family: var(--taste-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--taste-ink-faint);
-}
-.line-field {
-  font-size: 13px;
-  color: var(--taste-ink-soft);
-}
-.proof-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--taste-ink-body);
-}
-.proof-row.is-out .proof-text {
-  opacity: 0.3;
-}
-.headline {
-  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
   gap: 8px;
-  width: 196px;
-}
-.headline-frame {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  aspect-ratio: 4 / 5;
-  padding: 40px 16px 16px;
-}
-.headline-text {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.12;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.headline .chips,
-.stat .chips {
-  justify-content: flex-end;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 5px)), 1fr));
-  gap: 12px 10px;
-}
-.stat {
-  display: grid;
-  gap: 8px;
-}
-.stat-frame {
-  display: grid;
-  align-content: end;
-  gap: 6px;
-  min-height: 132px;
-  padding: 36px 14px 14px;
-}
-.stat-value {
-  font-size: 34px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.stat-label {
-  font-size: 13px;
-  line-height: 17px;
-  color: var(--b-soft);
-}
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  padding: 18px 18px 20px;
-}
-.name-btn {
-  width: auto;
-  font-family: var(--b-face);
-  font-size: 19px;
-  line-height: 26px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--b-ink);
+  padding: 10px 64px 10px 0;
   transition: opacity 150ms var(--taste-ease);
 }
-.name-btn sup {
-  margin-left: 3px;
+.cl-n {
   font-family: var(--taste-mono);
-  font-size: 10px;
-  font-weight: 400;
+  font-size: 11px;
+  line-height: 24px;
   color: var(--b-soft);
 }
-.name-btn[aria-pressed="true"] {
-  opacity: 0.3;
+.cl-body {
+  min-width: 0;
+}
+.cl-text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.cl-tagline .cl-text {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cl-value-prop .cl-text {
+  font-size: 18px;
+  line-height: 26px;
+}
+.cl-phrase .cl-text {
+  font-weight: 500;
+}
+.cl-proof .cl-text {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--b-soft);
+}
+.cl-note {
+  margin: 4px 0 0;
+  font-family: var(--taste-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--b-soft);
+}
+.cl-tools {
+  position: absolute;
+  top: 8px;
+  right: 0;
+  display: flex;
+  gap: 6px;
+}
+.cl-tools .x-btn {
+  position: static;
+}
+.redo-btn[aria-pressed="true"] {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+}
+.gone .cl-text,
+.st.gone .st-value,
+.st.gone .st-label {
+  opacity: 0.35;
   text-decoration: line-through;
+}
+.cl-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: rgba(127, 127, 127, 0.14);
+  font-family: var(--taste-sans);
+  font-size: 13px;
+  color: var(--b-ink);
+}
+.cl-add .icon {
+  width: 14px;
+  height: 14px;
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.st-grid .cl-add {
+  align-self: center;
+}
+.st {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+  border-radius: var(--taste-radius-control);
+  background: rgba(127, 127, 127, 0.1);
+}
+.st .cl-n {
+  line-height: 16px;
+}
+.st .cl-tools {
+  top: 8px;
+  right: 8px;
+}
+.st-value {
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.st-label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--b-soft);
+}
+.st.added .cl-text {
+  font-size: 15px;
+  line-height: 20px;
 }
 
 /* The end: what changed, approve or hold, the answer as it is copied. */
@@ -1169,78 +1207,6 @@ ol {
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   pointer-events: none;
-}
-.deck-media .halves img {
-  position: absolute;
-  inset: 18% 12%;
-  width: 76%;
-  height: 64%;
-  object-fit: contain;
-}
-/* A colour fills its card. A face and a line of copy are set on the brand's
-   own ground, in its ink and face, sized to the card. */
-.deck-swatch {
-  position: absolute;
-  inset: 0;
-}
-.deck-frame {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: center;
-  gap: 4cqw;
-  padding: 9cqw;
-  background: var(--b-ground);
-  font-family: var(--b-face);
-  color: var(--b-ink);
-  container-type: inline-size;
-}
-.deck-media:has(.deck-frame) {
-  container-type: inline-size;
-}
-.deck-aa {
-  font-size: 30cqw;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-.deck-family {
-  font-size: 7cqw;
-  line-height: 1.2;
-}
-.deck-sample {
-  margin: 2cqw 0 0;
-  font-size: 4.6cqw;
-  line-height: 1.35;
-  color: var(--b-soft);
-}
-.deck-line {
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-.deck-line.short {
-  font-size: 11cqw;
-}
-.deck-line.mid {
-  font-size: 8cqw;
-}
-.deck-line.long {
-  font-size: 6cqw;
-  font-weight: 500;
-  line-height: 1.25;
-}
-.deck-stat {
-  font-size: 26cqw;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-.deck-stat-label {
-  font-size: 6.4cqw;
-  line-height: 1.25;
-  color: var(--b-soft);
 }
 .deck-media.page img {
   object-fit: cover;
@@ -1540,6 +1506,196 @@ ol {
     animation: none;
   }
 }
+/* A lined up step of the swipe: the whole line on one screen, one button
+   on. The colours stand tall here. */
+.deck-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 8px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.deck-panel-in {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.deck-panel .palette {
+  height: min(60cqh, 520px);
+  margin-top: 0;
+}
+.deck-panel .fonts {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.deck-panel .fnt {
+  flex-basis: 160px;
+  min-height: 180px;
+  align-content: center;
+}
+.deck-panel .fnt-aa {
+  font-size: 72px;
+  line-height: 80px;
+}
+.deck-panel .lineup {
+  margin-top: 0;
+}
+.deck-tools .deck-next {
+  grid-column: 1 / -1;
+  height: 56px;
+}
+
+/* The sheet that adds. The wheel: hue around, strength out from the middle,
+   a thin ring, a dot where the colour is; brightness on a bar below it. */
+.pick-body {
+  display: grid;
+  gap: 14px;
+}
+.pick-tools {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wheel-wrap {
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+.wheel {
+  position: relative;
+  width: min(232px, 62vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0)),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 6px var(--taste-panel), 0 0 0 7px rgba(255, 255, 255, 0.08);
+  touch-action: none;
+  cursor: crosshair;
+}
+.wheel-dim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #000;
+  pointer-events: none;
+}
+.wheel-dot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.wheel-val {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.wheel-val::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #000, var(--top, #fff));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.wheel-val::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #000, var(--top, #fff));
+}
+.wheel-val::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--taste-ink);
+  box-shadow: 0 0 0 2px var(--taste-panel);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.wheel-val::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--taste-ink);
+}
+.hex-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+}
+.hex-chip {
+  border-radius: var(--taste-radius-control);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.hex-in,
+.font-q {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: var(--taste-track);
+  font-family: var(--taste-mono);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  color: var(--taste-ink);
+  transition: background-color 150ms var(--taste-ease);
+}
+.font-q {
+  font-family: var(--taste-sans);
+  letter-spacing: 0;
+}
+.hex-in:focus,
+.font-q:focus {
+  outline: none;
+  background: var(--taste-selected);
+}
+.font-list {
+  display: grid;
+  max-height: min(46vh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.font-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: none;
+  text-align: left;
+  color: var(--taste-ink);
+  transition: background-color 150ms var(--taste-ease);
+}
+.font-row-name {
+  font-size: 22px;
+  line-height: 28px;
+}
+.font-row-word {
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-soft);
+}
+@media (hover: hover) {
+  .font-row:hover {
+    background: var(--taste-track);
+  }
+}
+
 .note-line {
   display: -webkit-box;
   width: 100%;
@@ -1576,10 +1732,29 @@ ol {
   .branch a:hover {
     color: var(--taste-ink);
   }
-  .shot:hover img,
-  .board:hover img,
-  .piece-btn:hover img {
+  .shot:hover img {
     filter: brightness(1.08);
+  }
+  .pal .x-btn,
+  .fnt .x-btn,
+  .cl-tools {
+    opacity: 0;
+  }
+  .pal:hover .x-btn,
+  .fnt:hover .x-btn,
+  .cl:hover .cl-tools,
+  .st:hover .cl-tools,
+  .pal.gone .x-btn,
+  .fnt.gone .x-btn,
+  .gone .cl-tools,
+  .cl-tools:has([aria-pressed="true"]),
+  .x-btn:focus-visible,
+  .cl-tools:focus-within {
+    opacity: 1;
+  }
+  .pal-add:hover,
+  .fnt-add:hover {
+    color: var(--taste-ink);
   }
 }
 
@@ -1601,19 +1776,11 @@ ol {
   .tile {
     width: 248px;
   }
-  .headline {
-    width: 220px;
+  .palette {
+    height: 200px;
   }
-  .tagline {
-    font-size: 36px;
-  }
-  .hero {
-    min-height: 260px;
-    padding: 24px 28px 28px;
-  }
-  .hero .frame-logo {
-    top: 24px;
-    left: 28px;
+  .lineup {
+    padding: 22px 24px 20px;
   }
 }
 
@@ -1990,6 +2157,7 @@ const ICONS = {
   left: '<path d="M15 5l-7 7 7 7"/>',
   right: '<path d="M9 5l7 7-7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   undo: '<path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
   mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   cards: '<rect x="8" y="3.5" width="11" height="15" rx="2"/><path d="M5 7v11a2.5 2.5 0 0 0 2.5 2.5H14"/>',
@@ -2071,6 +2239,43 @@ function clip(src, thumb, label) {
   return box;
 }
 
+// A logo on a dark half and a light half, readable on both: in its own
+// colours on the half they show on, and in plain white or black on the
+// other. Light or dark is read from the logo's own pixels.
+const toneCanvas = document.createElement("canvas");
+function isLight(img) {
+  try {
+    toneCanvas.width = toneCanvas.height = 48;
+    const c = toneCanvas.getContext("2d", { willReadFrequently: true });
+    c.clearRect(0, 0, 48, 48);
+    c.drawImage(img, 0, 0, 48, 48);
+    const d = c.getImageData(0, 0, 48, 48).data;
+    let sum = 0;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+      n++;
+    }
+    return n ? sum / n > 0.5 : null;
+  } catch {
+    return null;
+  }
+}
+function halves(src, label) {
+  const a = still(src, label);
+  const b = still(src, "");
+  a.draggable = b.draggable = false;
+  const el = h("span", { class: "halves" }, h("span", { class: "half dark" }, a), h("span", { class: "half light" }, b));
+  const read = () => {
+    const light = isLight(a);
+    if (light !== null) el.dataset.tone = light ? "light" : "dark";
+  };
+  if (a.complete && a.naturalWidth) read();
+  else a.addEventListener("load", read, { once: true });
+  return el;
+}
+
 // The brand faces, from Google Fonts: regular and semibold, each its own
 // request, so a face without a semibold still loads.
 const fontLinks = new Set();
@@ -2117,10 +2322,13 @@ const short = (name) => name.split(" · ")[0];
 // device until the next post of the brand.
 function answerModel(r) {
   const key = `capture-answer:${r.brand}:${r.updated}`;
-  let state = { items: {}, brand: null, seen: {} };
+  let state = { items: {}, brand: null, seen: {}, added: [] };
   try {
-    state = { items: {}, brand: null, seen: {}, ...JSON.parse(localStorage.getItem(key) ?? "{}") };
+    state = { items: {}, brand: null, seen: {}, added: [], ...JSON.parse(localStorage.getItem(key) ?? "{}") };
   } catch {}
+  const fire = (changed) => {
+    for (const f of [...listeners]) f(changed);
+  };
   const entries = new Map();
   const listeners = new Set();
   const m = {
@@ -2146,7 +2354,19 @@ function answerModel(r) {
       else state.items[e.key] = next;
       save();
       for (const f of e.views) f();
-      for (const f of listeners) f(true);
+      fire(true);
+    },
+    // What Thomas adds: a colour, a font, a line of copy ({ kind, value, field }).
+    extras: () => state.added,
+    addExtra(x) {
+      state.added.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, ...x });
+      save();
+      fire(true);
+    },
+    dropExtra(id) {
+      state.added = state.added.filter((x) => x.id !== id);
+      save();
+      fire(true);
     },
     // Swiped already: the swipe goes on from the first card not swiped.
     seen(e) {
@@ -2156,14 +2376,16 @@ function answerModel(r) {
       if (on) state.seen[e.key] = 1;
       else delete state.seen[e.key];
       save();
+      fire(false);
     },
     setBrand(v) {
       state.brand = state.brand === v ? null : v;
       save();
-      for (const f of listeners) f(false);
+      fire(false);
     },
     on(f) {
       listeners.add(f);
+      return () => listeners.delete(f);
     },
   };
   function save() {
@@ -2176,7 +2398,7 @@ function answerModel(r) {
 
 // The changes, as words: for the bottom line and the answer.
 function changes(m) {
-  const out = { pick: [], alternative: [], out: [], keep: [], reshoot: [], rewrite: [], wrong: [], right: [] };
+  const out = { pick: [], alternative: [], out: [], keep: [], reshoot: [], rewrite: [], wrong: [], right: [], add: m.extras() };
   for (const e of m.entries.values()) {
     const s = m.get(e);
     if ((s.v ?? null) !== (e.posted.v ?? null)) {
@@ -2195,8 +2417,9 @@ const COUNT_WORDS = [
   ["keep", "back in", "back in"],
   ["reshoot", "to reshoot", "to reshoot"],
   ["rewrite", "to rewrite", "to rewrite"],
-  ["wrong", "wrong", "wrong"],
-  ["right", "right again", "right again"],
+  ["wrong", "removed", "removed"],
+  ["right", "back", "back"],
+  ["add", "added", "added"],
 ];
 function summary(m) {
   const c = changes(m);
@@ -2215,8 +2438,8 @@ function answerText(r, m) {
     ["keep", "Back in"],
     ["reshoot", "Reshoot"],
     ["rewrite", "Rewrite"],
-    ["wrong", "Wrong"],
-    ["right", "Right after all"],
+    ["wrong", "Remove"],
+    ["right", "Back after all"],
   ];
   let any = false;
   for (const [k, word] of rows) {
@@ -2227,6 +2450,12 @@ function answerText(r, m) {
       lines.push(`${word}:`);
       for (const e of c[k]) lines.push(`- ${name(e)}${m.get(e).t ? `: ${m.get(e).t}` : ""}`);
     } else lines.push(`${word}: ${c[k].map(name).join(", ")}`);
+  }
+  // What was added, by kind: a colour, a font, a line or a statistic.
+  if (c.add.length) {
+    any = true;
+    const word = (x) => (x.kind === "colour" ? `colour ${x.value}` : x.kind === "font" ? `font ${x.value}` : `${x.field === "stat" ? "statistic" : "line"} "${x.value}"`);
+    lines.push(`Add: ${c.add.map(word).join(", ")}`);
   }
   if (!any) lines.push("No changes: the picks of capture stand.");
   return lines.join("\n");
@@ -2324,7 +2553,6 @@ function reviewCard(r) {
   // --- The header.
   const logos = r.groups.find((g) => g.kind === "logo")?.items ?? [];
   const mark = logos.find((i) => i.id === "wordmark") ?? logos.find((i) => i.id === "header") ?? logos.find((i) => i.verdict === "pick") ?? logos[0];
-  const logoPick = logos.find((i) => i.verdict === "pick") ?? mark;
   const look = brandLook(r.taste);
   const verdictBars = [];
   const verdictBar = () => {
@@ -2380,10 +2608,15 @@ function reviewCard(r) {
   const swipe = {
     decks,
     m,
-    left: () => decks.reduce((n, d) => n + d.items.filter((x) => !m.seen(x.e)).length, 0),
+    // A lined up step counts as one; it is seen once passed.
+    left: () => decks.reduce((n, d) => n + (d.type === "panel" ? (m.seen(d) ? 0 : 1) : d.items.filter((x) => !m.seen(x.e)).length), 0),
     // From the first card not swiped yet; from the start when all are.
     resume() {
       for (let d = 0; d < decks.length; d++) {
+        if (decks[d].type === "panel") {
+          if (!m.seen(decks[d])) return deck.open(swipe, d, 0);
+          continue;
+        }
         const i = decks[d].items.findIndex((x) => !m.seen(x.e));
         if (i >= 0) return deck.open(swipe, d, i);
       }
@@ -2456,46 +2689,99 @@ function reviewCard(r) {
     );
   };
 
-  // --- The taste board, as on the site: swatches, the faces, the board.
+  // --- The board, as on the site: the colours in a line, the faces in a
+  // line, and the wall of picks. A colour or a face goes with its x and
+  // comes back the same way; + adds one.
   const t = r.taste;
-  brandFonts(t.fonts.map((f) => f.family));
-  const valueCards = { colours: [], fonts: [] };
-  const swatch = (col) => {
-    const e = m.add({ key: `c:${col.role}`, n: col.n, type: "value", name: `${col.role} ${col.value}`, posted: { v: col.verdict } });
-    valueCards.colours.push({ e, colour: col });
-    const value = h("span", { class: "value" }, col.value);
-    const btn = h(
-      "button",
-      { type: "button", class: "swatch-btn", "aria-pressed": "false", title: "Tap if this colour is wrong", onclick: () => m.set(e, { v: m.get(e).v === "wrong" ? undefined : "wrong" }) },
-      h("span", { class: "chip", style: `background:${col.value}` }, h("span", { class: "n" }, String(col.n))),
-      h("span", { class: "role" }, col.role),
-      value,
-    );
-    e.views.push(() => {
-      const wrong = m.get(e).v === "wrong";
-      value.textContent = wrong ? "wrong" : col.value;
-      btn.setAttribute("aria-pressed", String(wrong));
-    });
-    return follow(h("li", { class: "swatch" }, btn), e);
+  brandFonts([...t.fonts.map((f) => f.family), ...m.extras().filter((x) => x.kind === "font").map((x) => x.value)]);
+  const valueCards = {
+    colours: t.colours.map((col) => ({ e: m.add({ key: `c:${col.role}`, n: col.n, type: "value", name: `${col.role} ${col.value}`, posted: { v: col.verdict } }), colour: col })),
+    fonts: t.fonts.map((f) => ({ e: m.add({ key: `f:${f.role}`, n: f.n, type: "value", name: `${f.role} ${f.family}`, posted: { v: f.verdict } }), font: f })),
   };
-  const face = (f) => {
-    const e = m.add({ key: `f:${f.role}`, n: f.n, type: "value", name: `${f.role} ${f.family}`, posted: { v: f.verdict } });
-    valueCards.fonts.push({ e, font: f });
-    const said = f.site ? `${f.role} · site ${f.site.join(", ")}` : f.role;
-    const meta = h("span", { class: "value" }, said);
-    const btn = h(
-      "button",
-      { type: "button", class: "specimen-btn", "aria-pressed": "false", title: "Tap if this face is wrong", onclick: () => m.set(e, { v: m.get(e).v === "wrong" ? undefined : "wrong" }) },
-      h("span", { class: "n" }, String(f.n)),
-      h("span", { class: "face", style: `font-family:"${f.family}", var(--taste-sans)` }, f.family),
-      meta,
-    );
-    e.views.push(() => {
-      const wrong = m.get(e).v === "wrong";
-      meta.textContent = wrong ? "wrong" : said;
-      btn.setAttribute("aria-pressed", String(wrong));
+  // A part of the page that draws itself again when the answer changes, and
+  // lets go once it has left the page.
+  const live = (el, draw) => {
+    draw();
+    let shown = false;
+    const off = m.on(() => {
+      if (!el.isConnected) {
+        if (shown) off();
+        return;
+      }
+      shown = true;
+      draw();
     });
-    return follow(h("li", { class: "specimen" }, btn), e);
+    return el;
+  };
+  const xBtn = (label, gone, onclick) =>
+    h("button", { type: "button", class: "x-btn", "aria-label": label, title: label, onclick: (ev) => (ev.stopPropagation(), onclick()) }, icon(gone ? "undo" : "close"));
+  const inkOn = (v) => {
+    const x = hex(v);
+    return x && lum(x) > 0.36 ? "#0a0a0b" : "#f4f3f0";
+  };
+  const paletteLine = () => {
+    const el = h("div", { class: "palette" });
+    const bar = (value, role, n, gone, onX, added) =>
+      h(
+        "div",
+        { class: `pal${gone ? " gone" : ""}${added ? " added" : ""}`, style: `--c:${value};--t:${inkOn(value)}` },
+        xBtn(gone ? `Bring back ${role}` : `Remove ${role}`, gone, onX),
+        h("span", { class: "pal-text" }, n ? h("span", { class: "pal-n" }, String(n)) : null, h("span", { class: "pal-role" }, role), h("span", { class: "pal-hex" }, value)),
+      );
+    return live(el, () =>
+      el.replaceChildren(
+        ...valueCards.colours.map(({ e, colour }) => {
+          const gone = m.get(e).v === "wrong";
+          return bar(colour.value, colour.role, e.n, gone, () => m.set(e, { v: gone ? undefined : "wrong" }));
+        }),
+        ...m
+          .extras()
+          .filter((x) => x.kind === "colour")
+          .map((x) => bar(x.value, "added", null, false, () => m.dropExtra(x.id), true)),
+        h("button", { type: "button", class: "pal pal-add", "aria-label": "Add a colour", title: "Add a colour", onclick: () => picker.colour((v) => m.addExtra({ kind: "colour", value: v })) }, icon("plus")),
+      ),
+    );
+  };
+  const fontLine = () => {
+    const el = h("div", { class: "fonts" });
+    const cell = (family, role, gone, onX, added) => {
+      const ff = `font-family:"${family}", var(--taste-sans)`;
+      return h(
+        "div",
+        { class: `fnt${gone ? " gone" : ""}${added ? " added" : ""}` },
+        xBtn(gone ? `Bring back ${family}` : `Remove ${family}`, gone, onX),
+        h("span", { class: "fnt-aa", style: ff }, "Aa"),
+        h("span", { class: "fnt-name", style: ff }, family),
+        h("span", { class: "fnt-role" }, role),
+      );
+    };
+    return live(el, () => {
+      const added = m.extras().filter((x) => x.kind === "font");
+      el.replaceChildren(
+        ...valueCards.fonts.map(({ e, font: f }) => {
+          const gone = m.get(e).v === "wrong";
+          return cell(f.family, `${e.n} · ${f.role}${f.site ? ` · site ${f.site.join(", ")}` : ""}`, gone, () => m.set(e, { v: gone ? undefined : "wrong" }));
+        }),
+        ...added.map((x) => cell(x.value, "added", false, () => m.dropExtra(x.id), true)),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "fnt fnt-add",
+            onclick: () =>
+              picker.font(
+                (f) => {
+                  brandFonts([f]);
+                  m.addExtra({ kind: "font", value: f });
+                },
+                [...t.fonts.map((f) => f.family), ...added.map((x) => x.value)],
+              ),
+          },
+          icon("plus"),
+          h("span", {}, "Add a font"),
+        ),
+      );
+    });
   };
   const [whole] = t.board;
   const boardZoom = t.board.map((b) => ({ file: b.file, w: b.w, h: b.h, label: b.name }));
@@ -2537,8 +2823,8 @@ function reviewCard(r) {
       h("h3", { class: "label" }, "Board"),
       whole ? h("button", { type: "button", class: "swipe-chip", onclick: () => zoom.open(boardZoom, 0) }, "Canvas") : null,
     ),
-    t.colours.length ? h("ol", { class: "swatches" }, ...t.colours.map(swatch)) : null,
-    t.fonts.length ? h("ol", { class: "specimens" }, ...t.fonts.map(face)) : null,
+    paletteLine(),
+    fontLine(),
     wallEl,
   );
 
@@ -2563,7 +2849,7 @@ function reviewCard(r) {
     const page = it.h > 2.5 * it.w;
     let media;
     if (isClip) media = clip(it.file, it.thumb, label);
-    else if (kind === "logo") media = h("span", { class: "halves" }, still(it.file, label));
+    else if (kind === "logo") media = halves(it.file, label);
     else {
       const at = zoomList.length;
       zoomList.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e });
@@ -2618,112 +2904,86 @@ function reviewCard(r) {
   }
 
 
-  // --- The copy, set as the ads would set it: the brand ground, ink and face.
-  const lines = r.copy.map((l) =>
-    m.add({ key: `t:${l.n}`, n: l.n, type: "copy", line: l, name: `${l.field} "${l.text.length > 48 ? `${l.text.slice(0, 46)}…` : l.text}"`, posted: { v: l.verdict, g: l.regenerate } }),
-  );
-  const of = (field) => lines.filter((e) => e.line.field === field);
-  const logoMark = () => (logoPick ? h("span", { class: "frame-logo" }, still(logoPick.file, `${r.name} logo`)) : null);
-  const lineRow = (e, word) => follow(h("div", { class: "line-row" }, h("span", { class: "line-n" }, String(e.n)), h("span", { class: "line-field" }, word), copyChips(e)), e);
-  const [tag] = of("tagline");
-  const [vp] = of("value prop");
-  // The value prop often opens with the tagline: that part is faint.
-  const vpText = (() => {
-    if (!vp) return null;
-    const v = vp.line.text;
-    const tt = tag?.line.text.replace(/[.\s]+$/, "") ?? "";
-    if (tt && v.toLowerCase().startsWith(tt.toLowerCase())) return [h("span", { class: "rep" }, v.slice(0, tt.length)), v.slice(tt.length)];
-    return [v];
-  })();
-  const hero =
-    tag || vp
-      ? h(
-          "div",
-          { class: "copy-hero" },
-          h(
-            "div",
-            { class: "frame hero" },
-            logoMark(),
-            tag ? follow(h("p", { class: "tagline" }, tag.line.text), tag) : null,
-            vp ? follow(h("p", { class: "vp" }, ...vpText), vp) : null,
-          ),
-          tag ? lineRow(tag, "Tagline") : null,
-          vp ? lineRow(vp, "Value prop") : null,
-        )
-      : null;
-  const phrases = of("phrase");
-  const headlines = phrases.length
-    ? rail(
-        "Headlines",
-        String(phrases.length),
-        phrases.map((e) =>
-          follow(
-            h(
-              "li",
-              { class: "headline" },
-              h("div", { class: "frame headline-frame" }, h("span", { class: "n" }, String(e.n)), h("p", { class: "headline-text" }, e.line.text), logoMark()),
-              copyChips(e),
-            ),
-            e,
-          ),
-        ),
-      )
-    : null;
-  const stats = of("stat");
-  const fmt = (s) => `${s.value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: s.unit === "x" && Number.isInteger(s.value) ? 1 : 0 })}${s.unit ?? ""}`;
-  const statGrid = stats.length
-    ? h(
-        "section",
-        { class: "rail-wrap" },
-        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "Proof", h("span", { class: "count" }, String(stats.length)))),
-        h(
-          "ol",
-          { class: "stats" },
-          ...stats.map((e) =>
-            follow(
-              h(
-                "li",
-                { class: "stat", title: e.line.text },
-                h("div", { class: "frame stat-frame" }, h("span", { class: "n" }, String(e.n)), h("span", { class: "stat-value" }, fmt(e.line.stat)), h("span", { class: "stat-label" }, e.line.stat.label)),
-                copyChips(e),
-              ),
-              e,
-            ),
-          ),
-        ),
-      )
-    : null;
-  const customers = of("customer");
-  const wall = customers.length
-    ? h(
-        "section",
-        { class: "rail-wrap" },
-        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "Customers", h("span", { class: "count" }, String(customers.length)))),
+  // --- The copy, lined up in the brand's own ground, ink and face: the hero
+  // statements, then the statistics. x takes a line out, the arrow asks for
+  // it again with a note, + adds one said or typed. Customers are left out.
+  const lines = r.copy
+    .filter((l) => l.field !== "customer")
+    .map((l) => m.add({ key: `t:${l.n}`, n: l.n, type: "copy", line: l, name: `${l.field} "${l.text.length > 48 ? `${l.text.slice(0, 46)}…` : l.text}"`, posted: { v: l.verdict, g: l.regenerate } }));
+  const fmt = (st) => `${st.value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: st.unit === "x" && Number.isInteger(st.value) ? 1 : 0 })}${st.unit ?? ""}`;
+  const redoBtn = (e) => {
+    const on = !!m.get(e).g;
+    return h(
+      "button",
+      {
+        type: "button",
+        class: "x-btn redo-btn",
+        "aria-label": "Rewrite",
+        title: "Rewrite",
+        "aria-pressed": String(on),
+        onclick: (ev) => {
+          ev.stopPropagation();
+          if (on) return m.set(e, { g: false });
+          m.set(e, { g: true, v: undefined });
+          note.open({ n: e.n, name: e.name, ask: "How should it read?", talk: true, onSave: (t) => m.set(e, { t }) });
+        },
+      },
+      icon("regen"),
+    );
+  };
+  const outBtn = (e) => {
+    const gone = m.get(e).v === "out";
+    return xBtn(gone ? "Bring back" : "Take out", gone, () => m.set(e, gone ? { v: undefined } : { v: "out", g: false }));
+  };
+  const plus = (word, field, ask) =>
+    h(
+      "button",
+      { type: "button", class: "cl-add", onclick: () => note.open({ n: "+", name: word, ask, talk: true, onSave: (v) => v && m.addExtra({ kind: "copy", field, value: v }) }) },
+      icon("plus"),
+      h("span", {}, word),
+    );
+  const said = (e) => (m.get(e).t ? h("p", { class: "cl-note" }, `“${m.get(e).t}”`) : null);
+  const copyLineup = () => {
+    const el = h("div", { class: "lineup", style: look });
+    const hero = lines.filter((e) => e.line.field !== "stat");
+    const stats = lines.filter((e) => e.line.field === "stat");
+    return live(el, () => {
+      const extras = m.extras().filter((x) => x.kind === "copy");
+      const row = (e) =>
         h(
           "div",
-          { class: "frame names" },
-          ...customers.map((e) => {
-            const b = h("button", { type: "button", class: "name-btn", "aria-pressed": "false", onclick: () => m.set(e, { v: m.get(e).v === "out" ? undefined : "out" }) }, e.line.text, h("sup", {}, String(e.n)));
-            e.views.push(() => b.setAttribute("aria-pressed", String(m.get(e).v === "out")));
-            return follow(b, e);
-          }),
-        ),
-      )
-    : null;
-  const other = of("proof");
-  const otherRows = other.length
-    ? h(
-        "section",
-        { class: "rail-wrap" },
-        h("div", { class: "rail-head" }, h("h4", { class: "rail-title" }, "More proof", h("span", { class: "count" }, String(other.length)))),
-        ...other.map((e) => follow(h("div", { class: "proof-row" }, h("span", { class: "line-n" }, String(e.n)), h("p", { class: "proof-text" }, e.line.text), copyChips(e)), e)),
-      )
-    : null;
-  const copy = lines.length ? h("section", { class: "card copy", style: look }, h("h3", { class: "label" }, "Copy"), hero, headlines, statGrid, wall, otherRows) : null;
+          { class: `cl cl-${e.line.field.replace(" ", "-")}${m.get(e).v === "out" ? " gone" : ""}` },
+          h("span", { class: "cl-n" }, String(e.n)),
+          h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, e.line.text), said(e)),
+          h("span", { class: "cl-tools" }, redoBtn(e), outBtn(e)),
+        );
+      const stat = (e) =>
+        h(
+          "div",
+          { class: `st${m.get(e).v === "out" ? " gone" : ""}` },
+          h("span", { class: "cl-tools" }, redoBtn(e), outBtn(e)),
+          h("span", { class: "cl-n" }, String(e.n)),
+          h("span", { class: "st-value" }, fmt(e.line.stat)),
+          h("span", { class: "st-label" }, e.line.stat.label),
+          said(e),
+        );
+      const added = (x, cls) =>
+        h("div", { class: `${cls} added` }, h("span", { class: "cl-n" }, "+"), h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, x.value)), h("span", { class: "cl-tools" }, xBtn("Take out", false, () => m.dropExtra(x.id))));
+      el.replaceChildren(
+        h("p", { class: "lineup-title" }, "Hero statements", h("span", { class: "count" }, String(hero.length))),
+        h("div", { class: "cl-list" }, ...hero.map(row), ...extras.filter((x) => x.field !== "stat").map((x) => added(x, "cl")), plus("Add a statement", "hero", "Say or type the statement")),
+        h("p", { class: "lineup-title" }, "Statistics", h("span", { class: "count" }, String(stats.length))),
+        h("div", { class: "st-grid" }, ...stats.map(stat), ...extras.filter((x) => x.field === "stat").map((x) => added(x, "st")), plus("Add a statistic", "stat", "Say or type it, like 2x faster reviews")),
+      );
+    });
+  };
+  const copy = lines.length ? h("section", { class: "card copy" }, h("h3", { class: "label" }, "Copy"), copyLineup()) : null;
 
-  if (valueCards.colours.length) decks.push({ title: "Colours", type: "value", items: valueCards.colours });
-  if (valueCards.fonts.length) decks.push({ title: "Fonts", type: "value", look, items: valueCards.fonts.map((x) => ({ ...x, sample: tag?.line.text })) });
-  if (lines.length) decks.push({ title: "Copy", type: "copy", look, items: lines.map((e) => ({ e, line: e.line })) });
+  // After the swipes: the colours, the faces and the copy, each lined up on
+  // one screen of the swipe.
+  decks.push({ title: "Colours", type: "panel", key: "step:colours", make: paletteLine });
+  decks.push({ title: "Fonts", type: "panel", key: "step:fonts", make: fontLine });
+  if (lines.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: copyLineup });
 
   // --- The end: what changed, approve or hold again, the answer.
   const sumLine = h("p", { class: "summary" }, summary(m));
@@ -2816,7 +3076,7 @@ const zoom = (() => {
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (!cur || note.isOpen()) return;
+    if (!cur || note.isOpen() || picker.isOpen()) return;
     if (e.key === "Escape") close();
     else if (e.key === "ArrowRight") show(cur.i + 1);
     else if (e.key === "ArrowLeft") show(cur.i - 1);
@@ -2833,6 +3093,157 @@ const zoom = (() => {
 })();
 
 const isClip = (it) => /\.mp4(\?|$)/i.test(it.file);
+
+// A face to try, loaded with only the letters of its own name.
+const previewed = new Set();
+function preview(family) {
+  if (previewed.has(family)) return;
+  previewed.add(family);
+  const q = encodeURIComponent(family).replace(/%20/g, "+");
+  document.head.append(h("link", { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${q}&text=${encodeURIComponent(`${family}Aa`)}&display=swap` }));
+}
+const FONT_LIST = [
+  "Inter", "Geist", "Manrope", "DM Sans", "Plus Jakarta Sans", "Space Grotesk", "Instrument Sans", "Figtree", "Onest", "Sora", "Outfit", "Urbanist",
+  "Hanken Grotesk", "Schibsted Grotesk", "Bricolage Grotesque", "Familjen Grotesk", "Public Sans", "Work Sans", "Archivo", "Chivo", "Red Hat Display", "Lexend",
+  "Poppins", "Montserrat", "Roboto", "IBM Plex Sans", "Unbounded", "Syne", "Fraunces", "Newsreader", "Instrument Serif", "Playfair Display", "Source Serif 4",
+  "Lora", "Libre Baskerville", "IBM Plex Mono", "JetBrains Mono", "Geist Mono", "Space Mono", "Roboto Mono", "Fira Code", "DM Mono",
+];
+
+// Colour by hue, strength and brightness, as hex.
+function hsvHex({ h: hu, s: sa, v }) {
+  const f = (n) => {
+    const k = (n + hu / 60) % 6;
+    return Math.round(255 * (v - v * sa * Math.max(0, Math.min(k, 4 - k, 1))));
+  };
+  return `#${[f(5), f(3), f(1)].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+}
+function hexHsv(x) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16) / 255);
+  const mx = Math.max(r, g, b);
+  const d = mx - Math.min(r, g, b);
+  let hu = 0;
+  if (d) hu = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (hu * 60 + 360) % 360, s: mx ? d / mx : 0, v: mx };
+}
+
+// The sheet that adds: a colour from a wheel, or a face from a list. It
+// opens over the page or the swipe and hands back what was chosen.
+const picker = (() => {
+  const title = h("p", { class: "note-title" });
+  const body = h("div", { class: "pick-body" });
+  const tools = h("div", { class: "pick-tools" });
+  const el = h("div", { class: "note pick", hidden: "", role: "dialog", "aria-label": "Add" }, h("div", { class: "note-panel" }, title, body, tools));
+  document.body.append(el);
+  const close = () => (el.hidden = true);
+  el.addEventListener("pointerdown", (ev) => {
+    if (ev.target === el) close();
+  });
+  el.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      ev.stopPropagation();
+      close();
+    }
+  });
+
+  // The wheel: hue around, strength out from the middle; brightness below.
+  function colour(onAdd) {
+    let c = { h: 220, s: 0.55, v: 0.9 };
+    const dim = h("span", { class: "wheel-dim" });
+    const dot = h("span", { class: "wheel-dot" });
+    const wheel = h("div", { class: "wheel", role: "slider", "aria-label": "Hue and strength", tabindex: "0" }, dim, dot);
+    const val = h("input", { type: "range", class: "wheel-val", min: "0", max: "100", "aria-label": "Brightness" });
+    const chip = h("span", { class: "hex-chip" });
+    const hexIn = h("input", { class: "hex-in", spellcheck: "false", maxlength: "7", "aria-label": "Hex" });
+    const sync = (typed) => {
+      const x = hsvHex(c);
+      const a = (c.h * Math.PI) / 180;
+      dot.style.left = `${50 + 50 * c.s * Math.sin(a)}%`;
+      dot.style.top = `${50 - 50 * c.s * Math.cos(a)}%`;
+      dot.style.background = x;
+      dim.style.opacity = String(1 - c.v);
+      val.value = String(Math.round(c.v * 100));
+      val.style.setProperty("--top", hsvHex({ ...c, v: 1 }));
+      chip.style.background = x;
+      if (!typed) hexIn.value = x;
+    };
+    const at = (ev) => {
+      const r = wheel.getBoundingClientRect();
+      const dx = ev.clientX - (r.left + r.width / 2);
+      const dy = ev.clientY - (r.top + r.height / 2);
+      c = { ...c, h: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360, s: Math.min(1, Math.hypot(dx, dy) / (r.width / 2)) };
+      sync();
+    };
+    wheel.addEventListener("pointerdown", (ev) => {
+      wheel.setPointerCapture(ev.pointerId);
+      at(ev);
+    });
+    wheel.addEventListener("pointermove", (ev) => {
+      if (wheel.hasPointerCapture(ev.pointerId)) at(ev);
+    });
+    val.addEventListener("input", () => {
+      c = { ...c, v: Number(val.value) / 100 };
+      sync();
+    });
+    hexIn.addEventListener("input", () => {
+      const t = hexIn.value.trim().replace(/^#?/, "#");
+      if (/^#[0-9a-f]{6}$/i.test(t)) {
+        c = hexHsv(t.toLowerCase());
+        sync(true);
+      }
+    });
+    title.replaceChildren(h("span", { class: "note-name" }, "Add a colour"));
+    body.replaceChildren(h("div", { class: "wheel-wrap" }, wheel), val, h("div", { class: "hex-row" }, chip, hexIn));
+    tools.replaceChildren(
+      h("button", { type: "button", class: "deck-btn", onclick: close }, h("span", {}, "Cancel")),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "deck-btn pick",
+          onclick: () => {
+            close();
+            onAdd(hsvHex(c));
+          },
+        },
+        h("span", {}, "Add"),
+      ),
+    );
+    el.hidden = false;
+    sync();
+  }
+
+  // The list: Google faces, each set in itself; or any name typed.
+  function font(onAdd, have) {
+    const q = h("input", { class: "font-q", placeholder: "Search or type a Google font", spellcheck: "false", autocomplete: "off", "aria-label": "Font" });
+    const list = h("div", { class: "font-list" });
+    const choose = (f) => {
+      close();
+      onAdd(f);
+    };
+    const row = (f, word) => {
+      preview(f);
+      return h("button", { type: "button", class: "font-row", onclick: () => choose(f) }, h("span", { class: "font-row-name", style: `font-family:"${f}", var(--taste-sans)` }, f), word ? h("span", { class: "font-row-word" }, word) : null);
+    };
+    const draw = () => {
+      const t = q.value.trim();
+      const hits = FONT_LIST.filter((f) => !have.includes(f) && f.toLowerCase().includes(t.toLowerCase()));
+      const own = t && !FONT_LIST.some((f) => f.toLowerCase() === t.toLowerCase()) ? [row(t.replace(/\b\w/g, (x) => x.toUpperCase()), "Use")] : [];
+      // The best match first, so Enter takes it; the name as typed last.
+      list.replaceChildren(...hits.map((f) => row(f)), ...own);
+    };
+    q.addEventListener("input", draw);
+    q.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") list.querySelector(".font-row")?.click();
+    });
+    title.replaceChildren(h("span", { class: "note-name" }, "Add a font"));
+    body.replaceChildren(q, list);
+    tools.replaceChildren(h("button", { type: "button", class: "deck-btn", onclick: close }, h("span", {}, "Cancel")));
+    draw();
+    el.hidden = false;
+    q.focus();
+  }
+  return { colour, font, isOpen: () => !el.hidden };
+})();
 
 // The note of a reshoot: what the next try should fix. It opens listening
 // when the phone can turn speech into text (its own dictation); a tap on the
@@ -2971,19 +3382,15 @@ const note = (() => {
   };
 })();
 
-// The swipe: the review starts here. Each deck in turn (the kinds of asset,
-// the colours, the faces, the copy), one card at a time, full screen, and
-// only that card: the next is loaded out of sight. Right keeps (pick, right,
-// keep), left drops (out, wrong, out), up asks again (reshoot, fix, rewrite)
-// with a note said while the card stays in view. Undo steps back. A tap opens
-// a picture whole or plays a clip. A deck ends on what was decided, with the
-// next deck one tap away and the board after the last.
+// The swipe: the review starts here. Each kind of asset in turn, one card at
+// a time, full screen, and only that card: the next is loaded out of sight.
+// Right picks, left is out, up reshoots with a note said while the card stays
+// in view. Undo steps back. A tap opens a picture whole or plays a clip. A
+// deck ends on what was decided. Then the colours, the faces and the copy,
+// each lined up on one screen, and the board after the last.
 const DECK = {
   asset: { left: "Out", up: "Reshoot", right: "Pick", icon: "regen", ask: "What should the next try fix?", do: { left: { v: "out", g: false }, right: { v: "pick", g: false }, up: { g: true } } },
-  value: { left: "Wrong", up: "Fix", right: "Right", icon: "mic", ask: "What should it be?", do: { left: { v: "wrong" }, right: { v: undefined }, up: { v: "wrong" } } },
-  copy: { left: "Out", up: "Rewrite", right: "Keep", icon: "regen", ask: "How should it read?", do: { left: { v: "out", g: false }, right: { v: undefined, g: false }, up: { v: undefined, g: true } } },
 };
-const FIELD = { tagline: "Tagline", "value prop": "Value prop", phrase: "Headline", stat: "Proof", customer: "Customer", proof: "Proof" };
 const deck = (() => {
   const zoomEl = document.getElementById("zoom");
   const bar = h("div", { class: "deck-top" });
@@ -2997,7 +3404,8 @@ const deck = (() => {
   const items = () => dk().items;
 
   function open(s, d, i = 0) {
-    if (!s.decks[d]?.items.length) return;
+    const dd = s.decks[d];
+    if (!dd || (dd.type !== "panel" && !dd.items.length)) return;
     for (const v of document.querySelectorAll(".clip video")) v.pause();
     cur = { s, d, i, history: [], busy: false };
     el.hidden = false;
@@ -3023,16 +3431,14 @@ const deck = (() => {
       if (s.v === "out") return ["out", "out"];
       return ["alternative", "alternative"];
     }
-    if (type === "value") return s.v === "wrong" ? ["out", s.t ? "to fix" : "wrong"] : ["pick", "right"];
-    if (s.g) return ["reshoot", "rewrite"];
-    return s.v === "out" ? ["out", "out"] : ["pick", "keep"];
+    return ["alternative", ""];
   }
 
   // The picture of a card, its shape, and the words under it.
   function face(x, look) {
     if (x.it) {
       const it = x.it;
-      if (x.kind === "logo") return { media: h("span", { class: "halves" }, still(it.file, `${it.n} ${it.id}`)), ar: 1, cls: "logo", shot: x.shot, label: it.label ?? it.id };
+      if (x.kind === "logo") return { media: halves(it.file, `${it.n} ${it.id}`), ar: 1.6, cls: "logo", shot: x.shot, label: it.label ?? it.id };
       let media;
       if (isClip(it)) {
         const v = h("video", { muted: "", playsinline: "", loop: "", preload: "auto", "aria-label": `${it.n} ${it.id}` });
@@ -3060,25 +3466,6 @@ const deck = (() => {
       const page = it.h > 2.5 * it.w;
       return { media, ar: it.w && it.h ? it.w / it.h : 4 / 3, cls: page ? "page" : "", fill: page, score: it.score, shot: x.shot, label: it.label ?? it.id };
     }
-    if (x.colour) return { media: h("span", { class: "deck-swatch", style: `background:${x.colour.value}` }), ar: 1, shot: x.colour.role, label: x.colour.value };
-    if (x.font) {
-      const f = x.font;
-      const ff = `font-family:"${f.family}", var(--taste-sans)`;
-      return {
-        media: h("div", { class: "deck-frame deck-font", style: look }, h("span", { class: "deck-aa", style: ff }, "Aa"), h("span", { class: "deck-family", style: ff }, f.family), x.sample ? h("p", { class: "deck-sample", style: ff }, x.sample) : null),
-        ar: 4 / 3,
-        shot: f.role,
-        label: f.site ? `site ${f.site.join(", ")}` : f.family,
-      };
-    }
-    // A line of copy, set in the brand's own ground, ink and face.
-    const l = x.line;
-    const size = l.text.length <= 40 ? "short" : l.text.length <= 90 ? "mid" : "long";
-    const fmt = (st) => `${st.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}${st.unit ?? ""}`;
-    const body = l.stat
-      ? [h("span", { class: "deck-stat" }, fmt(l.stat)), h("span", { class: "deck-stat-label" }, l.stat.label)]
-      : [h("p", { class: `deck-line ${l.field === "customer" ? "short" : size}` }, l.text)];
-    return { media: h("div", { class: "deck-frame deck-copy", style: look }, ...body), ar: 4 / 5, shot: FIELD[l.field] ?? l.field, label: l.stat ? l.text : "" };
   }
 
   function card(x) {
@@ -3123,18 +3510,52 @@ const deck = (() => {
     return h("button", { type: "button", class: `deck-btn ${cls}`, onclick: () => decide(dir) }, icon(name), h("span", {}, word));
   }
 
+  const toBoard = () => {
+    const s = cur.s;
+    close();
+    s.board();
+  };
+  const topTools = () =>
+    h(
+      "span",
+      { class: "deck-top-tools" },
+      h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", disabled: cur.history.length ? null : "", onclick: undo }, icon("undo")),
+      h("button", { type: "button", class: "arrow", "aria-label": "Close", title: "Close", onclick: close }, icon("close")),
+    );
+
+  // A lined up step: the whole line on one screen, then on.
+  function drawPanel(dd) {
+    bar.replaceChildren(h("p", { class: "deck-title" }, dd.title), topTools());
+    stage.replaceChildren(h("div", { class: "deck-panel" }, h("div", { class: "deck-panel-in" }, dd.make())));
+    const nextDeck = cur.s.decks[cur.d + 1];
+    tools.hidden = false;
+    tools.replaceChildren(
+      h(
+        "button",
+        {
+          type: "button",
+          class: "swipe-btn deck-next",
+          onclick: () => {
+            cur.s.m.see(dd, true);
+            if (!nextDeck) return toBoard();
+            cur.d++;
+            cur.i = 0;
+            draw();
+          },
+        },
+        h("span", {}, nextDeck ? `Next: ${nextDeck.title}` : "See the board"),
+      ),
+    );
+  }
+
   function draw() {
     stop();
+    if (dk().type === "panel") return drawPanel(dk());
     const list = items();
     const W = DECK[dk().type];
     bar.replaceChildren(
       h("p", { class: "deck-title" }, dk().title, h("span", { class: "count" }, `${Math.min(cur.i + 1, list.length)} / ${list.length}`)),
-      h(
-        "span",
-        { class: "deck-top-tools" },
-        h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", disabled: cur.history.length ? null : "", onclick: undo }, icon("undo")),
-        h("button", { type: "button", class: "arrow", "aria-label": "Close", title: "Close", onclick: close }, icon("close")),
-      ),
+      topTools(),
     );
     stage.replaceChildren();
     if (cur.i >= list.length) {
@@ -3147,7 +3568,7 @@ const deck = (() => {
     stage.append(live);
     drag(live);
     tools.replaceChildren(button("out", W.left, "close", "left"), button("reshoot", W.up, W.icon, "up"), button("pick", W.right, "check", "right"));
-    preload(list[cur.i + 1] ?? cur.s.decks[cur.d + 1]?.items[0]);
+    preload(list[cur.i + 1] ?? cur.s.decks[cur.d + 1]?.items?.[0]);
   }
 
   // The end of a deck: what was decided, then the next deck, or the board.
@@ -3161,11 +3582,6 @@ const deck = (() => {
     }
     const sum = [...n].map(([w, c]) => `${c} ${w}`).join(" · ");
     const nextDeck = cur.s.decks[cur.d + 1];
-    const toBoard = () => {
-      const s = cur.s;
-      close();
-      s.board();
-    };
     return h(
       "div",
       { class: "deck-done" },
@@ -3187,7 +3603,7 @@ const deck = (() => {
                 },
               },
               icon("cards"),
-              h("span", {}, `Next: ${nextDeck.title}, ${nextDeck.items.length}`),
+              h("span", {}, `Next: ${nextDeck.title}${nextDeck.items ? `, ${nextDeck.items.length}` : ""}`),
             )
           : null,
         h("button", { type: "button", class: nextDeck ? "verdict-btn" : "swipe-btn", onclick: toBoard }, "See the board"),
@@ -3196,7 +3612,7 @@ const deck = (() => {
   }
 
   function decide(dir) {
-    if (!cur || cur.busy || cur.i >= items().length) return;
+    if (!cur || cur.busy || dk().type === "panel" || cur.i >= items().length) return;
     const x = items()[cur.i];
     const W = DECK[dk().type];
     const m = cur.s.m;
@@ -3334,7 +3750,7 @@ const deck = (() => {
   document.addEventListener(
     "keydown",
     (ev) => {
-      if (!cur || !zoomEl.hidden || note.isOpen()) return;
+      if (!cur || !zoomEl.hidden || note.isOpen() || picker.isOpen()) return;
       if (ev.key === "ArrowRight") decide("right");
       else if (ev.key === "ArrowLeft") decide("left");
       else if (ev.key === "ArrowUp") {

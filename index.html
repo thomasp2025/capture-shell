@@ -155,7 +155,6 @@ ol {
   font-variant-numeric: tabular-nums;
   color: var(--taste-ink-faint);
 }
-.gap,
 .problem {
   margin: 0;
   max-width: 680px;
@@ -258,31 +257,6 @@ ol {
 .branch a {
   color: var(--taste-ink-soft);
   text-decoration: none;
-}
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 8px;
-  margin: 0;
-}
-.counts .big {
-  font-size: 30px;
-  line-height: 34px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--taste-ink);
-}
-.counts .word {
-  margin-right: 10px;
-  font-size: 13px;
-  color: var(--taste-ink-soft);
-}
-.counts .of {
-  font-family: var(--taste-mono);
-  font-size: 11px;
-  color: var(--taste-ink-faint);
 }
 .verdict {
   display: grid;
@@ -393,14 +367,6 @@ ol {
   line-height: 18px;
   letter-spacing: 0.02em;
 }
-.pal.gone {
-  flex-basis: 30px;
-  opacity: 0.35;
-}
-.pal.gone .pal-name,
-.pal.gone .pal-hex {
-  text-decoration: line-through;
-}
 .pal-add {
   display: flex;
   align-items: center;
@@ -437,12 +403,6 @@ ol {
   }
   .pal-hex {
     overflow-wrap: anywhere;
-  }
-  .pal.gone {
-    flex: 0 0 26px;
-  }
-  .pal.gone .pal-text {
-    display: none;
   }
   .pal-add {
     flex: 0 0 56px;
@@ -525,13 +485,6 @@ ol {
   line-height: 16px;
   color: var(--taste-ink-soft);
 }
-.fnt.gone {
-  opacity: 0.35;
-}
-.fnt.gone .fnt-aa,
-.fnt.gone .fnt-name {
-  text-decoration: line-through;
-}
 .fnt-add {
   flex: 0 0 120px;
   place-content: center;
@@ -541,31 +494,6 @@ ol {
   color: var(--taste-ink-soft);
 }
 
-/* A kind of asset: its label, then one rail per kind, or per shot. */
-.kind-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.kind-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.swipe-chip {
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--taste-radius-control);
-  background: var(--taste-track);
-  font-family: var(--taste-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--taste-ink);
-  transition: background-color 150ms var(--taste-ease);
-}
 /* The way in to the deck: the one filled button on the page. */
 .swipe-btn {
   display: flex;
@@ -585,32 +513,6 @@ ol {
   width: 18px;
   height: 18px;
 }
-.rail-wrap {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-.rail-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 28px;
-}
-.rail-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-  color: var(--taste-ink-body);
-}
-.arrows {
-  display: none;
-  gap: 4px;
-}
 .arrow {
   display: grid;
   place-items: center;
@@ -622,58 +524,6 @@ ol {
   background: var(--taste-track);
   color: var(--taste-ink-soft);
   transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
-}
-/* Cards run off the edge of the card, so a thumb flicks them sideways. */
-.rail {
-  display: flex;
-  gap: 8px;
-  margin: 0 -16px;
-  padding: 0 16px 2px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 16px;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.rail::-webkit-scrollbar {
-  display: none;
-}
-.rail > li {
-  flex: none;
-  scroll-snap-align: start;
-}
-
-/* An asset card: the picture at 4:3, its number and score, what it shows,
-   then the chips. A pick sits on the picked grey; out is dimmed. */
-.tile {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  width: 216px;
-  padding: 6px;
-  border-radius: calc(var(--taste-radius-control) + 6px);
-  transition: background-color 150ms var(--taste-ease);
-}
-.tile.is-pick {
-  background: var(--taste-selected);
-}
-.media {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--taste-radius-control);
-  overflow: hidden;
-  background: var(--taste-ground);
-}
-.media img,
-.media video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.media.page img {
-  object-fit: cover;
-  object-position: top;
 }
 .shot,
 .clip {
@@ -743,13 +593,6 @@ ol {
 .is-regen .regen-mark {
   display: grid;
 }
-.tile.is-out .media > :not(.n) {
-  opacity: 0.3;
-}
-.tile.is-out .meta {
-  opacity: 0.5;
-}
-/* A logo on a dark half and a light half, so a mark of either ink reads. */
 /* A logo twice: on the dark half and on the light half. Its own colours
    where they show; a plain white or black copy where they would not. */
 .halves {
@@ -767,8 +610,7 @@ ol {
 .half.light {
   background: var(--taste-ink);
 }
-.halves img,
-.media .halves img {
+.halves img {
   position: absolute;
   inset: 16%;
   width: 68%;
@@ -780,16 +622,6 @@ ol {
 }
 .halves[data-tone="dark"] .half.dark img {
   filter: brightness(0) invert(1);
-}
-.meta {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--taste-ink-soft);
 }
 .id {
   min-width: 0;
@@ -854,10 +686,6 @@ ol {
   background: var(--taste-ink);
   color: var(--taste-ground);
 }
-.tile.is-pick .seg,
-.tile.is-pick .icon-btn {
-  background: var(--taste-ground);
-}
 
 /* The copy, lined up on the brand's own ground, in its ink and face: hero
    statements as rows, statistics as tiles with a big number. */
@@ -880,7 +708,7 @@ ol {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 8px;
-  padding: 10px 64px 10px 0;
+  padding: 10px 40px 10px 0;
   transition: opacity 150ms var(--taste-ease);
 }
 .cl-n {
@@ -917,13 +745,6 @@ ol {
   line-height: 20px;
   color: var(--b-soft);
 }
-.cl-note {
-  margin: 4px 0 0;
-  font-family: var(--taste-sans);
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--b-soft);
-}
 .cl-tools {
   position: absolute;
   top: 8px;
@@ -933,16 +754,6 @@ ol {
 }
 .cl-tools .x-btn {
   position: static;
-}
-.redo-btn[aria-pressed="true"] {
-  background: var(--taste-ink);
-  color: var(--taste-ground);
-}
-.gone .cl-text,
-.st.gone .st-value,
-.st.gone .st-label {
-  opacity: 0.35;
-  text-decoration: line-through;
 }
 .cl-add {
   display: flex;
@@ -998,18 +809,29 @@ ol {
   line-height: 18px;
   color: var(--b-soft);
 }
-.st.added .cl-text {
-  font-size: 15px;
-  line-height: 20px;
+/* Words typed over where they stand: a soft ground under them while the
+   caret is in, the hint of one under a pointer. */
+.lineup [contenteditable] {
+  min-height: 1lh;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+  transition: background-color 150ms var(--taste-ease);
+}
+.lineup [contenteditable]:focus {
+  background: rgba(127, 127, 127, 0.16);
+}
+.lineup [data-ph]:empty::before {
+  content: attr(data-ph);
+  color: var(--b-soft);
+  opacity: 0.6;
 }
 
 /* The end: what changed, approve or hold, the answer as it is copied. */
-.summary {
-  margin: 0;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--taste-ink);
-}
 .answer-text {
   margin: 0;
   padding: 12px 14px;
@@ -1127,6 +949,107 @@ ol {
   left: 4px;
   font-size: 11px;
 }
+.wall-tile .x-btn {
+  top: 4px;
+  right: 4px;
+}
+.wall-tile.logo {
+  background: none;
+}
+.wall-tile .halves img {
+  position: absolute;
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+.wall-tile .regen-mark {
+  right: 4px;
+  bottom: 4px;
+}
+
+/* The board: one card, all that is kept, part by part, each under a small
+   label; the out board a tab away. Approve and hold at its foot. */
+.board {
+  gap: 22px;
+}
+.board-tabs {
+  display: flex;
+  gap: 4px;
+}
+.board-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--taste-radius-control);
+  background: none;
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  line-height: 28px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-faint);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+.board-tab[aria-pressed="true"] {
+  background: var(--taste-track);
+  color: var(--taste-ink);
+}
+.board-tab .count {
+  color: inherit;
+}
+.board-body {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.board-part {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.board-part[hidden] {
+  display: none;
+}
+.part-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--taste-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--taste-ink-soft);
+}
+.board-part .palette-wrap,
+.board-part .fonts,
+.board-part .wall,
+.board-part .lineup {
+  margin-top: 0;
+}
+.board-part .pal {
+  flex-basis: 36px;
+}
+.board-none {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--taste-ink-soft);
+}
+.board .verdict {
+  padding-top: 4px;
+}
+@container (min-width: 760px) {
+  .palette-wrap.out .pal {
+    flex: 0 1 160px;
+  }
+}
 @media (min-width: 561px) {
   .wall {
     --row: 140px;
@@ -1175,6 +1098,23 @@ ol {
 .arrow[disabled] {
   opacity: 0.35;
   cursor: default;
+}
+/* The page's undo and redo: top right, over the page, while there is
+   anything to take back or do again. */
+.page-tools {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  z-index: 15;
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: calc(var(--taste-radius-control) + 4px);
+  background: var(--taste-ground);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.page-tools[hidden] {
+  display: none;
 }
 /* The stage is measured so a card can fit its picture in it, wide or tall. */
 /* On a phone the picture runs edge to edge; its words take one line under it. */
@@ -1576,9 +1516,6 @@ ol {
   flex: 1 1 0;
   min-height: 34px;
 }
-.deck-panel .pal.gone {
-  flex: 0 0 30px;
-}
 .deck-panel-in:has(.palette) {
   max-width: 1040px;
 }
@@ -1752,32 +1689,13 @@ ol {
   }
 }
 
-.note-line {
-  display: -webkit-box;
-  width: 100%;
-  margin: 0;
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  line-height: 18px;
-  text-align: left;
-  color: var(--taste-ink-body);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.note-line[hidden] {
-  display: none;
-}
-
 @media (hover: hover) {
-  .deck-btn:hover:not(.pick),
-  .swipe-chip:hover {
+  .deck-btn:hover:not(.pick) {
     background: var(--taste-selected);
     color: var(--taste-ink);
   }
   .verdict-btn:hover,
+  .board-tab:hover,
   .arrow:hover {
     background: var(--taste-selected);
     color: var(--taste-ink);
@@ -1793,17 +1711,17 @@ ol {
   }
   .pal .x-btn,
   .fnt .x-btn,
+  .wall-tile .x-btn,
   .cl-tools {
     opacity: 0;
   }
   .pal:hover .x-btn,
   .fnt:hover .x-btn,
+  .wall-tile:hover .x-btn,
   .cl:hover .cl-tools,
   .st:hover .cl-tools,
-  .pal.gone .x-btn,
-  .fnt.gone .x-btn,
-  .gone .cl-tools,
-  .cl-tools:has([aria-pressed="true"]),
+  .cl:focus-within .cl-tools,
+  .st:focus-within .cl-tools,
   .x-btn:focus-visible,
   .cl-tools:focus-within {
     opacity: 1;
@@ -1812,25 +1730,14 @@ ol {
   .fnt-add:hover {
     color: var(--taste-ink);
   }
-}
-
-@media (hover: hover) and (min-width: 561px) {
-  .arrows {
-    display: flex;
+  .lineup [contenteditable]:hover:not(:focus) {
+    background: rgba(127, 127, 127, 0.08);
   }
 }
 
 @media (min-width: 561px) {
   .card {
     padding: 20px;
-  }
-  .rail {
-    margin: 0 -20px;
-    padding: 0 20px 2px;
-    scroll-padding-inline: 20px;
-  }
-  .tile {
-    width: 248px;
   }
   .lineup {
     padding: 22px 24px 20px;
@@ -2164,21 +2071,17 @@ field.addEventListener("input", () => {
 });
 
 // The capture review page. Reads /runs.json (npm run preview; the phone page
-// reads GitHub instead). It opens on the swipe: every asset, colour, face and
-// line of copy of the newest brand, one card at a time, nothing else in view.
-// What is picked makes the board. Under the swipe, each brand top to bottom:
-// the header with approve and hold, the board (colours, faces, the picks),
-// one rail per kind of asset, the copy in the brand's own look, and approve
-// and hold again with the answer.
+// reads GitHub instead). It opens on the swipe: every asset of the newest
+// brand, one card at a time, nothing else in view, then its colors, faces,
+// copy and statistics, each lined up on one screen. What is kept makes the
+// board: one card under a slim header, part by part (colors, faces, logo,
+// screens by shot, the other kinds, copy, statistics), approve and hold at
+// its foot. What is out waits on the out board, each with a way back.
 //
-// The job: decide per asset pick, alternative or out, mark what to shoot
-// again, flag a wrong colour or font, then approve or hold, in two minutes.
-// The fast way is the swipe deck: screens, then recordings, then frames, one
-// card at a time, right to pick, left for out, up to reshoot. A reshoot takes
-// a note, said or typed: what the next try should fix.
-// The picks of capture come selected, so doing nothing agrees. Every choice
-// stays on this device; approve or hold copies the answer, which goes to the
-// Claude session by paste. Nothing is sent anywhere from here.
+// Every change is a command: undo and redo at the top right take it back or
+// do it again. Every choice stays on this device; approve or hold copies the
+// answer, which goes to the Claude session by paste. Nothing is sent anywhere
+// from here.
 //
 // Made for Safari on a phone: a clip shows its first frame and plays muted,
 // inline, looping on tap, and pauses off screen. A tapped picture opens full
@@ -2212,6 +2115,7 @@ const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   undo: '<path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 0 0 0 10h3"/>',
   mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   cards: '<rect x="8" y="3.5" width="11" height="15" rx="2"/><path d="M5 7v11a2.5 2.5 0 0 0 2.5 2.5H14"/>',
 };
@@ -2397,22 +2301,33 @@ function answerModel(r) {
     get(e) {
       return { ...e.posted, ...state.items[e.key] };
     },
-    // A note (t) lives only with a reshoot, a rewrite or a wrong value: what
-    // the next try should fix, or what the value should be.
-    set(e, patch) {
-      const next = { ...m.get(e), ...patch };
+    // An answer as a whole. A note (t) lives only with a reshoot or a wrong
+    // value: what the next try should fix. New words (x) live with copy.
+    norm(s) {
+      const next = { ...s };
       if (!(next.g || next.v === "wrong") || !next.t) delete next.t;
-      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t;
+      if (!next.x) delete next.x;
+      return next;
+    },
+    put(e, s) {
+      const next = m.norm(s);
+      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t && !next.x;
       if (same) delete state.items[e.key];
       else state.items[e.key] = next;
       save();
       for (const f of e.views) f();
       fire(true);
     },
-    // What Thomas adds: a colour, a font, a line of copy ({ kind, value, field }).
+    // What Thomas adds, in the order added: a colour, a font, a line of copy
+    // or a statistic ({ id, kind, value, field, num, label }).
     extras: () => state.added,
-    addExtra(x) {
-      state.added.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, ...x });
+    addExtra(x, at = state.added.length) {
+      state.added.splice(at, 0, x);
+      save();
+      fire(true);
+    },
+    putExtra(x) {
+      state.added = state.added.map((y) => (y.id === x.id ? x : y));
       save();
       fire(true);
     },
@@ -2449,9 +2364,216 @@ function answerModel(r) {
   return m;
 }
 
+// --- Undo and redo, by commands. Every change Thomas makes is a command: an
+// object that does itself and undoes itself. Done, it goes on the undo
+// stack; undo takes the top one back and puts it on the redo stack; redo
+// does it again. A new command empties the redo stack. The undo and redo
+// buttons at the top right are the one way back: what is taken out leaves
+// no place behind to bring it back from.
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const sameAnswer = (a, b) =>
+  (a.v ?? null) === (b.v ?? null) && !!a.g === !!b.g && (a.t ?? "") === (b.t ?? "") && JSON.stringify(a.x ?? null) === JSON.stringify(b.x ?? null);
+class Command {
+  // where: the step of the swipe it was made on ({ s, d, i }), or null.
+  constructor(where = null) {
+    this.where = where;
+  }
+  // A command that changes nothing is not kept.
+  empty() {
+    return false;
+  }
+  do() {}
+  undo() {}
+}
+// An answer changed: a verdict, a reshoot and its note, or new words.
+class SetAnswer extends Command {
+  constructor(m, e, patch, where) {
+    super(where);
+    this.m = m;
+    this.e = e;
+    this.before = m.norm(m.get(e));
+    this.after = m.norm({ ...this.before, ...patch });
+  }
+  empty() {
+    return sameAnswer(this.before, this.after);
+  }
+  do() {
+    this.m.put(this.e, this.after);
+  }
+  undo() {
+    this.m.put(this.e, this.before);
+  }
+}
+// A card swiped: its answer, and that it has been swiped.
+class Swipe extends Command {
+  constructor(m, e, patch, where) {
+    super(where);
+    this.m = m;
+    this.e = e;
+    this.answer = new SetAnswer(m, e, patch);
+    this.seen = m.seen(e);
+  }
+  do() {
+    this.m.see(this.e, true);
+    this.answer.do();
+  }
+  undo() {
+    this.answer.undo();
+    this.m.see(this.e, this.seen);
+  }
+}
+// Something added: a colour, a font, a line or a statistic.
+class AddExtra extends Command {
+  constructor(m, x, where) {
+    super(where);
+    this.m = m;
+    this.x = { id: newId(), ...x };
+  }
+  do() {
+    this.m.addExtra(this.x);
+  }
+  undo() {
+    this.m.dropExtra(this.x.id);
+  }
+}
+// Something added, taken out again; undo puts it back in its place.
+class DropExtra extends Command {
+  constructor(m, x, where) {
+    super(where);
+    this.m = m;
+    this.x = x;
+    this.at = Math.max(0, m.extras().findIndex((y) => y.id === x.id));
+  }
+  do() {
+    this.m.dropExtra(this.x.id);
+  }
+  undo() {
+    this.m.addExtra(this.x, this.at);
+  }
+}
+// Something added, typed over.
+class EditExtra extends Command {
+  constructor(m, x, patch, where) {
+    super(where);
+    this.m = m;
+    this.before = x;
+    this.after = { ...x, ...patch };
+  }
+  empty() {
+    return JSON.stringify(this.before) === JSON.stringify(this.after);
+  }
+  do() {
+    this.m.putExtra(this.after);
+  }
+  undo() {
+    this.m.putExtra(this.before);
+  }
+}
+// The two stacks, for the whole page.
+const edits = (() => {
+  const undos = [];
+  const redos = [];
+  const fns = new Set();
+  const tell = () => {
+    for (const f of [...fns]) f();
+  };
+  return {
+    run(c) {
+      if (c.empty()) return null;
+      c.do();
+      undos.push(c);
+      redos.length = 0;
+      tell();
+      return c;
+    },
+    undo() {
+      const c = undos.pop();
+      if (!c) return null;
+      c.undo();
+      redos.push(c);
+      tell();
+      return c;
+    },
+    redo() {
+      const c = redos.pop();
+      if (!c) return null;
+      c.do();
+      undos.push(c);
+      tell();
+      return c;
+    },
+    canUndo: () => undos.length > 0,
+    canRedo: () => redos.length > 0,
+    on(f) {
+      fns.add(f);
+      return () => fns.delete(f);
+    },
+  };
+})();
+
+// Typing in a field, or in words typed over in place: the keys are its own.
+const typing = (t) => t instanceof Element && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+
+// Words typed over where they stand. Enter or a tap away keeps them, Escape
+// puts them back. They are kept a beat after the tap away, once the tap has
+// landed, so what is drawn again can take the focus where the tap put it.
+function typeable(el, o) {
+  try {
+    el.contentEditable = "plaintext-only";
+  } catch {}
+  if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
+  el.spellcheck = false;
+  el.dataset.k = o.k;
+  if (o.ph) el.dataset.ph = o.ph;
+  const was = el.textContent;
+  const words = () => el.textContent.replace(/\s+/g, " ").trim();
+  el.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      if (o.enter) o.enter();
+      else el.blur();
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      if (o.escape) o.escape();
+      else el.textContent = was;
+      el.blur();
+    }
+  });
+  if (o.input) el.addEventListener("input", () => o.input(words()));
+  el.addEventListener("blur", () => {
+    const t = words();
+    setTimeout(() => o.keep(t), 0);
+  });
+  return el;
+}
+// Where the caret is in words being typed, and putting it back there.
+function caretIn(n) {
+  const s = getSelection();
+  return s && s.rangeCount && n.contains(s.anchorNode) ? s.anchorOffset : null;
+}
+function caretTo(n, at) {
+  const s = getSelection();
+  if (!s) return;
+  const r = document.createRange();
+  const tx = n.firstChild;
+  if (tx && tx.nodeType === 3 && at != null) r.setStart(tx, Math.min(at, tx.length));
+  else r.selectNodeContents(n);
+  r.collapse(at != null);
+  s.removeAllRanges();
+  s.addRange(r);
+}
+// A statistic typed as one line: its number first, then what it counts.
+function splitStat(text) {
+  const k = /^\s*([~<>+]?[$€£]?\d[\d,.]*\s*(?:%|x|×|k|m|bn|b|ms|s|h)?\+?)(?:\s+|$)(.*)$/i.exec(text ?? "");
+  return k ? { num: k[1].trim(), label: k[2].trim() } : { num: "", label: String(text ?? "").trim() };
+}
+// What a statistic or a changed line says, in one line.
+const statWords = (x) => (x.num != null ? `${x.num} ${x.label ?? ""}`.trim() : x.value);
+const newWords = (x) => (typeof x === "string" ? x : x ? statWords(x) : "");
+
 // The changes, as words: for the bottom line and the answer.
 function changes(m) {
-  const out = { pick: [], alternative: [], out: [], keep: [], reshoot: [], rewrite: [], wrong: [], right: [], add: m.extras() };
+  const out = { pick: [], alternative: [], out: [], keep: [], reshoot: [], rewrite: [], edit: [], wrong: [], right: [], add: m.extras() };
   for (const e of m.entries.values()) {
     const s = m.get(e);
     if ((s.v ?? null) !== (e.posted.v ?? null)) {
@@ -2460,24 +2582,9 @@ function changes(m) {
       else out[s.v === "out" ? "out" : "keep"].push(e);
     } else if (e.type === "value" && s.v === "wrong" && s.t) out.wrong.push(e);
     if (s.g && (!e.posted.g || s.t)) out[e.type === "asset" ? "reshoot" : "rewrite"].push(e);
+    if (e.type === "copy" && s.x && s.v !== "out") out.edit.push(e);
   }
   return out;
-}
-const COUNT_WORDS = [
-  ["pick", "new pick", "new picks"],
-  ["alternative", "to alternative", "to alternative"],
-  ["out", "out", "out"],
-  ["keep", "back in", "back in"],
-  ["reshoot", "to reshoot", "to reshoot"],
-  ["rewrite", "to rewrite", "to rewrite"],
-  ["wrong", "removed", "removed"],
-  ["right", "back", "back"],
-  ["add", "added", "added"],
-];
-function summary(m) {
-  const c = changes(m);
-  const parts = COUNT_WORDS.filter(([k]) => c[k].length).map(([k, one, many]) => `${c[k].length} ${c[k].length === 1 ? one : many}`);
-  return parts.length ? parts.join(" · ") : "No changes: the picks of capture stand";
 }
 function answerText(r, m) {
   const c = changes(m);
@@ -2491,6 +2598,7 @@ function answerText(r, m) {
     ["keep", "Back in"],
     ["reshoot", "Reshoot"],
     ["rewrite", "Rewrite"],
+    ["edit", "Edit"],
     ["wrong", "Remove"],
     ["right", "Back after all"],
   ];
@@ -2498,16 +2606,18 @@ function answerText(r, m) {
   for (const [k, word] of rows) {
     if (!c[k].length) continue;
     any = true;
-    // A reshoot with notes takes a line each, its note after it.
-    if (c[k].some((e) => m.get(e).t)) {
+    // A reshoot with notes takes a line each, its note after it; an edit
+    // takes a line each, its new words after it.
+    const said = (e) => (k === "edit" ? newWords(m.get(e).x) : m.get(e).t);
+    if (c[k].some(said)) {
       lines.push(`${word}:`);
-      for (const e of c[k]) lines.push(`- ${name(e)}${m.get(e).t ? `: ${m.get(e).t}` : ""}`);
+      for (const e of c[k]) lines.push(`- ${name(e)}${said(e) ? `: ${said(e)}` : ""}`);
     } else lines.push(`${word}: ${c[k].map(name).join(", ")}`);
   }
   // What was added, by kind: a colour, a font, a line or a statistic.
   if (c.add.length) {
     any = true;
-    const word = (x) => (x.kind === "colour" ? `colour ${x.value}` : x.kind === "font" ? `font ${x.value}` : `${x.field === "stat" ? "statistic" : "line"} "${x.value}"`);
+    const word = (x) => (x.kind === "colour" ? `color ${x.value}` : x.kind === "font" ? `font ${x.value}` : x.field === "stat" ? `statistic "${statWords(x)}"` : `line "${x.value}"`);
     lines.push(`Add: ${c.add.map(word).join(", ")}`);
   }
   if (!any) lines.push("No changes: the picks of capture stand.");
@@ -2538,7 +2648,7 @@ function reviewCard(r) {
   // The chips of an asset: pick, alternative, out, and shoot it again.
   const assetChips = (e) => {
     const seg = ["pick", "alternative", "out"].map((v) =>
-      h("button", { type: "button", class: "chip-btn", "data-v": v, "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { v })) }, WORD[v]),
+      h("button", { type: "button", class: "chip-btn", "data-v": v, "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), edits.run(new SetAnswer(m, e, { v }))) }, WORD[v]),
     );
     const regen = h(
       "button",
@@ -2550,9 +2660,10 @@ function reviewCard(r) {
         "aria-pressed": "false",
         onclick: (ev) => {
           ev.stopPropagation();
-          const on = !m.get(e).g;
-          m.set(e, { g: on });
-          if (on) note.open({ n: e.n, name: e.name, talk: true, onSave: (t) => m.set(e, { t }) });
+          if (m.get(e).g) return edits.run(new SetAnswer(m, e, { g: false }));
+          // The reshoot and its note are one change, made when the note closes.
+          let said = m.get(e).t;
+          note.open({ n: e.n, name: e.name, talk: true, onSave: (t) => (said = t), onClose: () => edits.run(new SetAnswer(m, e, { g: true, t: said })) });
         },
       },
       icon("regen"),
@@ -2573,90 +2684,56 @@ function reviewCard(r) {
     for (const f of e.views.slice(before)) f.zoom = true;
     return el;
   };
-  // The chips of a line of copy: out, and write it again.
-  const copyChips = (e) => {
-    const out = h("button", { type: "button", class: "chip-btn", "aria-pressed": "false", onclick: () => m.set(e, { v: m.get(e).v === "out" ? undefined : "out" }) }, "Out");
-    const regen = h(
-      "button",
-      { type: "button", class: "chip-btn icon-btn", title: "Write it again", "aria-label": "Write it again", "aria-pressed": "false", onclick: () => m.set(e, { g: !m.get(e).g }) },
-      icon("regen"),
-    );
-    const sync = () => {
-      const s = m.get(e);
-      out.setAttribute("aria-pressed", String(s.v === "out"));
-      regen.setAttribute("aria-pressed", String(!!s.g));
-    };
-    e.views.push(sync);
-    sync();
-    return h("div", { class: "chips" }, out, regen);
-  };
-  // A card follows its answer: the picked grey, dimmed when out.
-  const follow = (el, e) => {
-    const sync = () => {
-      const s = m.get(e);
-      el.classList.toggle("is-pick", s.v === "pick");
-      el.classList.toggle("is-out", s.v === "out" || s.v === "wrong");
-      el.classList.toggle("is-regen", !!s.g);
-    };
-    e.views.push(sync);
-    sync();
-    return el;
-  };
-
-  // --- The header.
+  // --- The header: the brand, its site, when it was posted, the swipe.
   const logos = r.groups.find((g) => g.kind === "logo")?.items ?? [];
   const mark = logos.find((i) => i.id === "wordmark") ?? logos.find((i) => i.id === "header") ?? logos.find((i) => i.verdict === "pick") ?? logos[0];
   const look = brandLook(r.taste);
-  const verdictBars = [];
-  const verdictBar = () => {
-    const buttons = ["approve", "hold"].map((v) =>
-      h(
-        "button",
-        {
-          type: "button",
-          class: `verdict-btn ${v}`,
-          "aria-pressed": "false",
-          onclick: async () => {
-            m.setBrand(v);
-            if (m.brand) await copyAnswer();
-          },
+
+  // Approve and hold, at the foot of the board. A tap copies the answer.
+  const verdicts = ["approve", "hold"].map((v) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class: `verdict-btn ${v}`,
+        "aria-pressed": "false",
+        onclick: async () => {
+          m.setBrand(v);
+          if (m.brand) await copyAnswer();
         },
-        v === "approve" ? "Approve" : "Hold",
-      ),
-    );
-    const status = h("p", { class: "status-line", hidden: "" });
-    const el = h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...buttons), status);
-    verdictBars.push({ buttons, status });
-    return el;
-  };
+      },
+      v === "approve" ? "Approve" : "Hold",
+    ),
+  );
+  const status = h("p", { class: "status-line", hidden: "" });
+  const answerPre = h("pre", { class: "answer-text" }, answerText(r, m));
+  const answerBox = h("div", { class: "answer", hidden: "" }, answerPre);
   let copied = false;
   const say = (text) => {
-    for (const b of verdictBars) {
-      b.status.textContent = text;
-      b.status.hidden = !text;
-    }
+    status.textContent = text;
+    status.hidden = !text;
   };
   async function copyAnswer() {
     const ok = await copyText(answerText(r, m));
     copied = ok;
-    say(ok ? "Answer copied. Paste it in the Claude session." : "Copy did not work: select the answer below and copy it.");
-    answerBox.hidden = false;
+    say(ok ? "Copied" : "Copy failed: select it below");
+    answerBox.hidden = ok;
   }
   const pressVerdicts = () => {
-    for (const b of verdictBars) for (const btn of b.buttons) btn.setAttribute("aria-pressed", String(btn.classList.contains(m.brand ?? "-")));
+    for (const b of verdicts) b.setAttribute("aria-pressed", String(b.classList.contains(m.brand ?? "-")));
   };
   m.on((changed) => {
     pressVerdicts();
-    sumLine.textContent = summary(m);
     answerPre.textContent = answerText(r, m);
     if (changed && copied) {
       copied = false;
-      say(m.brand ? "Changed since the copy: tap the verdict again." : "");
+      say(m.brand ? "Changed: tap again to copy" : "");
     }
     if (!m.brand && !changed) say("");
   });
 
-  // The decks: filled below, kind by kind, then colours, faces and copy.
+  // The decks: filled below, kind by kind, then colors, faces, copy and
+  // statistics.
   const decks = [];
   const swipe = {
     decks,
@@ -2675,14 +2752,16 @@ function reviewCard(r) {
       }
       deck.open(swipe, 0, 0);
     },
-    board: () => taste.scrollIntoView({ block: "start" }),
+    board: () => {
+      show("board");
+      board.scrollIntoView({ block: "start" });
+    },
   };
   const swipeAll = h("button", { type: "button", class: "swipe-btn", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
   const swipeWord = () => {
     const left = swipe.left();
     swipeAll.lastChild.textContent = left ? `Swipe, ${left} left` : "Swipe again";
   };
-  const c = r.counts;
   const head = h(
     "header",
     { class: "card brand-head" },
@@ -2697,54 +2776,17 @@ function reviewCard(r) {
         h(
           "p",
           { class: "branch" },
-          h("code", {}, `${r.brand} v${r.version}`),
-          r.capturedAt ? h("span", {}, `captured ${day(r.capturedAt)}`) : null,
           r.url ? h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, host(r.url)) : null,
           h("time", { datetime: r.updated, title: new Date(r.updated).toLocaleString() }, `posted ${ago(r.updated)}`),
         ),
       ),
     ),
-    h(
-      "p",
-      { class: "counts" },
-      h("span", { class: "big" }, String(c.passed)),
-      h("span", { class: "word" }, "passed"),
-      h("span", { class: "big" }, String(c.kept)),
-      h("span", { class: "word" }, "kept"),
-      h("span", { class: "of" }, `of ${c.scored} scored`),
-    ),
     swipeAll,
-    verdictBar(),
   );
 
-  // --- A rail of cards, with arrows where a mouse can use them.
-  const rail = (title, count, cells, extra = null) => {
-    const ol = h("ol", { class: "rail" }, ...cells);
-    const step = (dir) => ol.scrollBy({ left: dir * ol.clientWidth * 0.8, behavior: "smooth" });
-    return h(
-      "section",
-      { class: "rail-wrap" },
-      title
-        ? h(
-            "div",
-            { class: "rail-head" },
-            h("h4", { class: "rail-title" }, title, count ? h("span", { class: "count" }, count) : null),
-            h(
-              "span",
-              { class: "arrows" },
-              h("button", { type: "button", class: "arrow", "aria-label": "Back", onclick: () => step(-1) }, icon("left")),
-              h("button", { type: "button", class: "arrow", "aria-label": "On", onclick: () => step(1) }, icon("right")),
-            ),
-          )
-        : null,
-      extra,
-      ol,
-    );
-  };
-
-  // --- The board, as on the site: the colours in a line, the faces in a
-  // line, and the wall of picks. A colour or a face goes with its x and
-  // comes back the same way; + adds one.
+  // --- The board, as on the site: the colors in a line, the faces in a
+  // line, and the wall of picks. x takes a color or a face out of its line
+  // altogether, + adds one; the undo at the top right brings back what went.
   const t = r.taste;
   brandFonts([...t.fonts.map((f) => f.family), ...m.extras().filter((x) => x.kind === "font").map((x) => x.value)]);
   const valueCards = {
@@ -2766,8 +2808,18 @@ function reviewCard(r) {
     });
     return el;
   };
-  const xBtn = (label, gone, onclick) =>
-    h("button", { type: "button", class: "x-btn", "aria-label": label, title: label, onclick: (ev) => (ev.stopPropagation(), onclick()) }, icon(gone ? "undo" : "close"));
+  // Where a change is made: the step of the swipe it is on, or the page.
+  const here = () => deck.where();
+  // x takes a thing out; on the out board, + brings it back. Neither takes
+  // the focus, so words being typed elsewhere are not cut off.
+  const cornerBtn = (label, name, onclick) =>
+    h(
+      "button",
+      { type: "button", class: `x-btn${name === "plus" ? " back-btn" : ""}`, "aria-label": label, title: label, onmousedown: (ev) => ev.preventDefault(), onclick: (ev) => (ev.stopPropagation(), onclick()) },
+      icon(name),
+    );
+  const xBtn = (label, onclick) => cornerBtn(label, "close", onclick);
+  const backBtn = (label, onclick) => cornerBtn(label, "plus", onclick);
   const inkOn = (v) => {
     const x = hex(v);
     return x && lum(x) > 0.36 ? "#0a0a0b" : "#f4f3f0";
@@ -2779,297 +2831,424 @@ function reviewCard(r) {
     const x = "#" + [m[1], m[2], m[3]].map((c) => Math.min(255, Number(c)).toString(16).padStart(2, "0")).join("");
     return m[4] === undefined || Number(m[4]) >= 1 ? x : `${x} ${Math.round(Number(m[4]) * 100)}%`;
   };
-  // The colours: stripes, one under the other, where the line is narrow;
+  // The colors: stripes, one under the other, where the line is narrow;
   // columns side by side where it is wide. The words always read across.
-  const paletteLine = () => {
+  // Numbered from 1 as they stand. Out: the colors taken out, each with +.
+  const paletteLine = (out = false) => {
     const line = h("div", { class: "palette" });
-    const el = h("div", { class: "palette-wrap" }, line);
-    const bar = (value, role, n, gone, onX, added) =>
+    const el = h("div", { class: `palette-wrap${out ? " out" : ""}` }, line);
+    const bar = (value, role, n, btn, added) =>
       h(
         "div",
-        { class: `pal${gone ? " gone" : ""}${added ? " added" : ""}`, style: `--c:${value};--t:${inkOn(value)}` },
-        xBtn(gone ? `Bring back ${role}` : `Remove ${role}`, gone, onX),
-        h("span", { class: "pal-text" }, h("span", { class: "pal-name" }, n ? h("span", { class: "pal-n" }, String(n)) : null, h("span", { class: "pal-role" }, role)), h("span", { class: "pal-hex", title: value }, shown(value))),
+        { class: `pal${added ? " added" : ""}`, style: `--c:${value};--t:${inkOn(value)}` },
+        btn,
+        h("span", { class: "pal-text" }, h("span", { class: "pal-name" }, h("span", { class: "pal-n" }, String(n)), h("span", { class: "pal-role" }, role)), h("span", { class: "pal-hex", title: value }, shown(value))),
       );
-    return live(el, () =>
+    return live(el, () => {
+      const list = valueCards.colours.filter(({ e }) => (m.get(e).v === "wrong") === out);
+      const added = out ? [] : m.extras().filter((x) => x.kind === "colour");
       line.replaceChildren(
-        ...valueCards.colours.map(({ e, colour }) => {
-          const gone = m.get(e).v === "wrong";
-          return bar(colour.value, colour.role, e.n, gone, () => m.set(e, { v: gone ? undefined : "wrong" }));
-        }),
-        ...m
-          .extras()
-          .filter((x) => x.kind === "colour")
-          .map((x) => bar(x.value, "added", null, false, () => m.dropExtra(x.id), true)),
-        h(
-          "button",
-          { type: "button", class: "pal pal-add", "aria-label": "Add a colour", title: "Add a colour", onclick: () => picker.colour((v) => m.addExtra({ kind: "colour", value: v })) },
-          icon("plus"),
-          h("span", { class: "pal-add-word" }, "Add a colour"),
+        ...list.map(({ e, colour }, i) =>
+          bar(
+            colour.value,
+            colour.role,
+            i + 1,
+            out
+              ? backBtn(`Bring back ${colour.role}`, () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "wrong" ? "right" : undefined }, here())))
+              : xBtn(`Remove ${colour.role}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))),
+          ),
         ),
-      ),
-    );
+        ...added.map((x, i) => bar(x.value, "added", list.length + i + 1, xBtn("Remove added", () => edits.run(new DropExtra(m, x, here()))), true)),
+        ...(out
+          ? []
+          : [
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "pal pal-add",
+                  "aria-label": "Add a color",
+                  title: "Add a color",
+                  onclick: () => picker.colour((v) => edits.run(new AddExtra(m, { kind: "colour", value: v }, here()))),
+                },
+                icon("plus"),
+                h("span", { class: "pal-add-word" }, "Add a color"),
+              ),
+            ]),
+      );
+    });
   };
-  const fontLine = () => {
+  const fontLine = (out = false) => {
     const el = h("div", { class: "fonts" });
-    const cell = (family, role, gone, onX, added) => {
+    const cell = (family, role, btn, added) => {
       const ff = `font-family:"${family}", var(--taste-sans)`;
       return h(
         "div",
-        { class: `fnt${gone ? " gone" : ""}${added ? " added" : ""}` },
-        xBtn(gone ? `Bring back ${family}` : `Remove ${family}`, gone, onX),
+        { class: `fnt${added ? " added" : ""}` },
+        btn,
         h("span", { class: "fnt-aa", style: ff }, "Aa"),
         h("span", { class: "fnt-name", style: ff }, family),
         h("span", { class: "fnt-role" }, role),
       );
     };
     return live(el, () => {
-      const added = m.extras().filter((x) => x.kind === "font");
+      const list = valueCards.fonts.filter(({ e }) => (m.get(e).v === "wrong") === out);
+      const added = out ? [] : m.extras().filter((x) => x.kind === "font");
       el.replaceChildren(
-        ...valueCards.fonts.map(({ e, font: f }) => {
-          const gone = m.get(e).v === "wrong";
-          return cell(f.family, `${e.n} · ${f.role}${f.site ? ` · site ${f.site.join(", ")}` : ""}`, gone, () => m.set(e, { v: gone ? undefined : "wrong" }));
-        }),
-        ...added.map((x) => cell(x.value, "added", false, () => m.dropExtra(x.id), true)),
-        h(
-          "button",
-          {
-            type: "button",
-            class: "fnt fnt-add",
-            onclick: () =>
-              picker.font(
-                (f) => {
-                  brandFonts([f]);
-                  m.addExtra({ kind: "font", value: f });
-                },
-                [...t.fonts.map((f) => f.family), ...added.map((x) => x.value)],
-              ),
-          },
-          icon("plus"),
-          h("span", {}, "Add a font"),
+        ...list.map(({ e, font: f }, i) =>
+          cell(
+            f.family,
+            `${i + 1} · ${f.role}${f.site ? ` · site ${f.site.join(", ")}` : ""}`,
+            out
+              ? backBtn(`Bring back ${f.family}`, () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "wrong" ? "right" : undefined }, here())))
+              : xBtn(`Remove ${f.family}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))),
+          ),
         ),
+        ...added.map((x, i) => cell(x.value, `${list.length + i + 1} · added`, xBtn(`Remove ${x.value}`, () => edits.run(new DropExtra(m, x, here()))), true)),
+        ...(out
+          ? []
+          : [
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "fnt fnt-add",
+                  onclick: () =>
+                    picker.font(
+                      (f) => {
+                        brandFonts([f]);
+                        edits.run(new AddExtra(m, { kind: "font", value: f }, here()));
+                      },
+                      [...t.fonts.map((f) => f.family), ...added.map((x) => x.value)],
+                    ),
+                },
+                icon("plus"),
+                h("span", {}, "Add a font"),
+              ),
+            ]),
       );
     });
   };
   const [whole] = t.board;
   const boardZoom = t.board.map((b) => ({ file: b.file, w: b.w, h: b.h, label: b.name }));
-  // The wall: what is picked, in page order, in rows of one height as on
-  // the site. It follows the picks as they change, in the swipe or below.
-  const wallItems = [];
-  const wallEl = h("div", { class: "wall", hidden: "" });
-  let wallKey = "";
-  const drawWall = () => {
-    const picks = wallItems.filter((x) => m.get(x.e).v === "pick");
-    const key = picks.map((x) => x.e.key).join("|");
-    if (key === wallKey) return;
-    wallKey = key;
-    const zl = [];
-    wallEl.replaceChildren(
-      ...picks.map((x) => {
-        const it = x.it;
-        const ar = it.h > 2.5 * it.w ? 4 / 3 : it.w / it.h;
-        const label = `${it.n} ${it.id}`;
-        let media;
-        if (isClip(it)) media = clip(it.file, it.thumb, label);
-        else {
-          const at = zl.length;
-          zl.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e: x.e });
-          media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zl, at, zoomChips) }, still(it.thumb ?? it.file, label));
-        }
-        return h("div", { class: "wall-tile", style: `--ar:${ar.toFixed(4)}` }, media, h("span", { class: "n" }, String(it.n)));
-      }),
-    );
-    wallEl.hidden = !picks.length;
-  };
-  m.on(drawWall);
-  const taste = h(
-    "section",
-    { class: "card taste" },
-    h(
-      "div",
-      { class: "kind-head" },
-      h("h3", { class: "label" }, "Board"),
-      whole ? h("button", { type: "button", class: "swipe-chip", onclick: () => zoom.open(boardZoom, 0) }, "Canvas") : null,
-    ),
-    paletteLine(),
-    fontLine(),
-    wallEl,
-  );
 
-  // The note of a reshoot under its card; a tap opens it to change.
-  const noteLine = (e) => {
-    const el = h("button", { type: "button", class: "note-line", hidden: "", onclick: () => note.open({ n: e.n, name: e.name, text: m.get(e).t, talk: false, onSave: (t) => m.set(e, { t }) }) });
-    const sync = () => {
-      const t = m.get(e).t;
-      el.hidden = !t;
-      el.textContent = t ? `“${t}”` : "";
-    };
-    e.views.push(sync);
-    sync();
-    return el;
-  };
-
-  // --- The assets, one card per kind, one rail per kind (per shot for screens).
-  const tile = (it, kind, zoomList) => {
-    const e = m.add({ key: `a:${kind}:${it.id}`, n: it.n, type: "asset", name: it.label ? `${it.id} (${it.label})` : it.id, posted: { v: it.verdict, g: it.regenerate } });
-    const label = `${it.n} ${it.id}`;
-    const isClip = /\.mp4(\?|$)/i.test(it.file);
-    const page = it.h > 2.5 * it.w;
-    let media;
-    if (isClip) media = clip(it.file, it.thumb, label);
-    else if (kind === "logo") media = halves(it.file, label);
-    else {
-      const at = zoomList.length;
-      zoomList.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e });
-      media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zoomList, at, zoomChips) }, still(it.thumb ?? it.file, label));
-    }
-    return follow(
-      h(
-        "li",
-        { class: "tile", title: it.note ?? "" },
-        h(
-          "div",
-          { class: `media${page ? " page" : ""}${kind === "logo" ? " logo" : ""}` },
-          media,
-          h("span", { class: "n" }, String(it.n)),
-          typeof it.score === "number" ? h("span", { class: "score" }, it.score.toFixed(2)) : null,
-          h("span", { class: "regen-mark" }, icon("regen")),
-        ),
-        h("p", { class: "meta" }, h("span", { class: "id" }, it.label ?? it.id), it.by ? h("span", { class: "by" }, "yours") : null),
-        assetChips(e),
-        noteLine(e),
-      ),
-      e,
-    );
-  };
-  const kinds = [];
+  // --- The assets: each kind a deck of the swipe, and parts of the board:
+  // screens by shot, the other kinds by kind, the logo first.
+  const imageParts = [];
   for (const kind of ["screen", "product", "recording", "framed", "logo"]) {
     const gs = r.groups.filter((g) => g.kind === kind);
     if (!gs.length) continue;
-    const total = gs.reduce((s, g) => s + g.items.length, 0);
-    const picks = gs.reduce((s, g) => s + g.items.filter((i) => i.verdict === "pick").length, 0);
-    const rails = gs.map((g) => {
-      const zl = [];
-      const cells = g.items.map((it) => tile(it, kind, zl));
-      const p = g.items.filter((i) => i.verdict === "pick").length;
-      const title = g.shot ? SHOT[g.shot] : null;
-      return rail(title, title ? `${g.items.length}${p ? ` · ${p} picked` : ""}` : null, cells, g.gap ? h("p", { class: "gap" }, g.gap) : null);
-    });
-    // Each kind is a deck of the swipe; a chip swipes it again from its start.
-    const at = decks.length;
-    const cardsOf = gs.flatMap((g) => g.items.map((it) => ({ it, kind, e: m.entries.get(`a:${kind}:${it.id}`), shot: g.shot ? SHOT[g.shot] : null })));
-    decks.push({ title: KIND[kind], type: "asset", items: cardsOf });
-    if (kind !== "logo") wallItems.push(...cardsOf);
-    const again = h("button", { type: "button", class: "swipe-chip", onclick: () => deck.open(swipe, at, 0) }, "Swipe");
-    kinds.push(
-      h(
-        "section",
-        { class: `card kind kind-${kind}` },
-        h("div", { class: "kind-head" }, h("h3", { class: "label" }, KIND[kind]), h("span", { class: "kind-tools" }, h("span", { class: "count" }, `${total}${picks ? ` · ${picks} picked` : ""}`), again)),
-        ...rails,
-      ),
-    );
+    const parts = new Map();
+    for (const g of gs) {
+      const title = kind === "screen" && g.shot ? SHOT[g.shot] : KIND[kind];
+      if (!parts.has(title)) parts.set(title, []);
+      for (const it of g.items) {
+        const e = m.add({ key: `a:${kind}:${it.id}`, n: it.n, type: "asset", name: it.label ? `${it.id} (${it.label})` : it.id, posted: { v: it.verdict, g: it.regenerate } });
+        parts.get(title).push({ it, kind, e, shot: g.shot ? SHOT[g.shot] : null });
+      }
+    }
+    decks.push({ title: KIND[kind], type: "asset", items: gs.flatMap((g) => g.items.map((it) => [...parts.values()].flat().find((x) => x.it === it))) });
+    const list = [...parts].map(([title, items]) => ({ title, items }));
+    if (kind === "logo") imageParts.unshift(...list);
+    else imageParts.push(...list);
   }
 
-
-  // --- The copy, lined up in the brand's own ground, ink and face: the hero
-  // statements and the statistics, each its own review. x takes a line out,
-  // the arrow asks for it again with a note, + adds one said or typed.
-  // Customers are left out.
+  // --- The copy and the statistics: two reviews, each lined up on the
+  // brand's own ground, in its ink and face, numbered from 1 as they stand.
+  // Any line can be typed over where it stands, x takes it out, + adds one.
+  // Copy is typed, never said. Customers are left out.
   const lines = r.copy
     .filter((l) => l.field !== "customer")
     .map((l) => m.add({ key: `t:${l.n}`, n: l.n, type: "copy", line: l, name: `${l.field} "${l.text.length > 48 ? `${l.text.slice(0, 46)}…` : l.text}"`, posted: { v: l.verdict, g: l.regenerate } }));
   const fmt = (st) => `${st.value.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: st.unit === "x" && Number.isInteger(st.value) ? 1 : 0 })}${st.unit ?? ""}`;
-  const redoBtn = (e) => {
-    const on = !!m.get(e).g;
-    return h(
-      "button",
-      {
-        type: "button",
-        class: "x-btn redo-btn",
-        "aria-label": "Rewrite",
-        title: "Rewrite",
-        "aria-pressed": String(on),
-        onclick: (ev) => {
-          ev.stopPropagation();
-          if (on) return m.set(e, { g: false });
-          m.set(e, { g: true, v: undefined });
-          note.open({ n: e.n, name: e.name, ask: "How should it read?", talk: true, onSave: (t) => m.set(e, { t }) });
-        },
-      },
-      icon("regen"),
-    );
-  };
-  const outBtn = (e) => {
-    const gone = m.get(e).v === "out";
-    return xBtn(gone ? "Bring back" : "Take out", gone, () => m.set(e, gone ? { v: undefined } : { v: "out", g: false }));
-  };
-  const plus = (word, field, ask) =>
-    h(
-      "button",
-      { type: "button", class: "cl-add", onclick: () => note.open({ n: "+", name: word, ask, talk: true, onSave: (v) => v && m.addExtra({ kind: "copy", field, value: v }) }) },
-      icon("plus"),
-      h("span", {}, word),
-    );
-  const said = (e) => (m.get(e).t ? h("p", { class: "cl-note" }, `“${m.get(e).t}”`) : null);
   const hero = lines.filter((e) => e.line.field !== "stat");
   const stats = lines.filter((e) => e.line.field === "stat");
-  const copyLineup = (part) => {
+  // A statistic as it stands: its number, and what it counts.
+  const statPosted = (e) => ({ num: fmt(e.line.stat), label: e.line.stat.label });
+  const statNow = (e) => m.get(e).x ?? statPosted(e);
+  const statAdded = (x) => (x.num != null ? { num: x.num, label: x.label ?? "" } : splitStat(x.value));
+  const copyLineup = (part, count, out = false) => {
     const el = h("div", { class: "lineup", style: look });
-    return live(el, () => {
-      const extras = m.extras().filter((x) => x.kind === "copy");
-      const row = (e) =>
-        h(
-          "div",
-          { class: `cl cl-${e.line.field.replace(" ", "-")}${m.get(e).v === "out" ? " gone" : ""}` },
-          h("span", { class: "cl-n" }, String(e.n)),
-          h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, e.line.text), said(e)),
-          h("span", { class: "cl-tools" }, redoBtn(e), outBtn(e)),
-        );
-      const stat = (e) =>
-        h(
-          "div",
-          { class: `st${m.get(e).v === "out" ? " gone" : ""}` },
-          h("span", { class: "cl-tools" }, redoBtn(e), outBtn(e)),
-          h("span", { class: "cl-n" }, String(e.n)),
-          h("span", { class: "st-value" }, fmt(e.line.stat)),
-          h("span", { class: "st-label" }, e.line.stat.label),
-          said(e),
-        );
-      const added = (x, cls) =>
-        h("div", { class: `${cls} added` }, h("span", { class: "cl-n" }, "+"), h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, x.value)), h("span", { class: "cl-tools" }, xBtn("Take out", false, () => m.dropExtra(x.id))));
-      el.replaceChildren(
-        part === "stats"
-          ? h("div", { class: "st-grid" }, ...stats.map(stat), ...extras.filter((x) => x.field === "stat").map((x) => added(x, "st")), plus("Add a statistic", "stat", "Say or type it, like 2x faster reviews"))
-          : h("div", { class: "cl-list" }, ...hero.map(row), ...extras.filter((x) => x.field !== "stat").map((x) => added(x, "cl")), plus("Add a statement", "hero", "Say or type the statement")),
+    const isStat = part === "stats";
+    // A line being added, not kept yet: { text }, or { num, label }.
+    let draft = null;
+    const tools = (onX) => h("span", { class: "cl-tools" }, xBtn("Take out", onX));
+    const plus = (word) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: "cl-add",
+          onmousedown: (ev) => ev.preventDefault(),
+          onclick: () => {
+            draft = isStat ? { num: "", label: "" } : { text: "" };
+            draw();
+            el.querySelector('[data-k="draft"], [data-k="draft:num"]')?.focus();
+          },
+        },
+        icon("plus"),
+        h("span", {}, word),
       );
-    });
-  };
-  const lineupCard = (label, count, part) => h("section", { class: "card copy" }, h("div", { class: "kind-head" }, h("h3", { class: "label" }, label), h("span", { class: "count" }, String(count))), copyLineup(part));
-  const copy = hero.length ? lineupCard("Copy", hero.length, "hero") : null;
-  const statCard = stats.length ? lineupCard("Statistics", stats.length, "stats") : null;
 
-  // After the swipes: the colours, the faces, the copy and the statistics,
+    // A line of copy, as typed; typed back as posted, it is as posted.
+    const row = (e, n) => {
+      const now = m.get(e).x ?? e.line.text;
+      const text = typeable(h("p", { class: "cl-text" }, now), {
+        k: e.key,
+        keep: (t) => {
+          if (!t) return draw();
+          if (t !== now) edits.run(new SetAnswer(m, e, { x: t === e.line.text ? undefined : t }, here()));
+        },
+      });
+      return h(
+        "div",
+        { class: `cl cl-${e.line.field.replace(" ", "-")}` },
+        h("span", { class: "cl-n" }, String(n)),
+        h("div", { class: "cl-body" }, text),
+        tools(() => edits.run(new SetAnswer(m, e, { v: "out" }, here()))),
+      );
+    };
+    const addedRow = (x, n) => {
+      const text = typeable(h("p", { class: "cl-text" }, x.value), {
+        k: x.id,
+        keep: (t) => {
+          if (!t) return draw();
+          if (t !== x.value) edits.run(new EditExtra(m, x, { value: t }, here()));
+        },
+      });
+      return h("div", { class: "cl cl-phrase added" }, h("span", { class: "cl-n" }, String(n)), h("div", { class: "cl-body" }, text), tools(() => edits.run(new DropExtra(m, x, here()))));
+    };
+    const draftRow = (n) => {
+      const text = typeable(h("p", { class: "cl-text" }, draft.text), {
+        k: "draft",
+        ph: "Type the statement",
+        input: (t) => (draft.text = t),
+        escape: () => (draft = null),
+        keep: (t) => {
+          if (!draft) return draw();
+          draft = null;
+          if (t) edits.run(new AddExtra(m, { kind: "copy", field: "hero", value: t }, here()));
+          else draw();
+        },
+      });
+      return h("div", { class: "cl cl-phrase added draft" }, h("span", { class: "cl-n" }, String(n)), h("div", { class: "cl-body" }, text));
+    };
+
+    // A statistic: its number large, in the brand face, then what it counts.
+    // Enter in the number goes on to the words.
+    const tile = (n, s, o) => {
+      const label = typeable(h("span", { class: "st-label" }, s.label), {
+        k: `${o.k}:label`,
+        ph: "What it counts",
+        input: o.input && ((t) => o.input("label", t)),
+        escape: o.escape,
+        keep: (t) => o.keep("label", t),
+      });
+      const num = typeable(h("span", { class: "st-value" }, s.num), {
+        k: `${o.k}:num`,
+        ph: "2x",
+        input: o.input && ((t) => o.input("num", t)),
+        escape: o.escape,
+        enter: () => label.focus(),
+        keep: (t) => o.keep("num", t),
+      });
+      return h("div", { class: `st${o.cls ?? ""}` }, o.onX ? tools(o.onX) : null, h("span", { class: "cl-n" }, String(n)), num, label);
+    };
+    const stat = (e, n) => {
+      const s = statNow(e);
+      return tile(n, s, {
+        k: e.key,
+        keep: (part, t) => {
+          if (!t) return draw();
+          if (t === s[part]) return;
+          const next = { ...s, [part]: t };
+          const p = statPosted(e);
+          edits.run(new SetAnswer(m, e, { x: next.num === p.num && next.label === p.label ? undefined : next }, here()));
+        },
+        onX: () => edits.run(new SetAnswer(m, e, { v: "out" }, here())),
+      });
+    };
+    const addedStat = (x, n) => {
+      const s = statAdded(x);
+      return tile(n, s, {
+        k: x.id,
+        cls: " added",
+        keep: (part, t) => {
+          if (!t && part === "num") return draw();
+          if (t === s[part]) return;
+          const next = { ...s, [part]: t };
+          edits.run(new EditExtra(m, x, { ...next, value: statWords(next) }, here()));
+        },
+        onX: () => edits.run(new DropExtra(m, x, here())),
+      });
+    };
+    // A new statistic is kept once the focus leaves its tile, if anything
+    // was typed in it.
+    const draftStat = (n) =>
+      tile(n, draft, {
+        k: "draft",
+        cls: " added draft",
+        input: (part, t) => (draft[part] = t),
+        escape: () => (draft = null),
+        keep: () => {
+          if (!draft) return draw();
+          const a = document.activeElement;
+          if (a && el.contains(a) && a.closest(".draft")) return;
+          const d = draft;
+          draft = null;
+          if (d.num || d.label) edits.run(new AddExtra(m, { kind: "copy", field: "stat", num: d.num, label: d.label, value: statWords(d) }, here()));
+          else draw();
+        },
+      });
+
+    // Out: the lines taken out, as they read, each with + to bring it back.
+    const drawOut = () => {
+      const gone = (isStat ? stats : hero).filter((e) => m.get(e).v === "out");
+      const again = (e) => backBtn("Bring back", () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "out" ? "keep" : undefined }, here())));
+      el.replaceChildren(
+        h(
+          "div",
+          { class: isStat ? "st-grid" : "cl-list" },
+          ...gone.map((e, i) =>
+            isStat
+              ? h("div", { class: "st" }, h("span", { class: "cl-tools" }, again(e)), h("span", { class: "cl-n" }, String(i + 1)), h("span", { class: "st-value" }, statNow(e).num), h("span", { class: "st-label" }, statNow(e).label))
+              : h(
+                  "div",
+                  { class: `cl cl-${e.line.field.replace(" ", "-")}` },
+                  h("span", { class: "cl-n" }, String(i + 1)),
+                  h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, m.get(e).x ?? e.line.text)),
+                  h("span", { class: "cl-tools" }, again(e)),
+                ),
+          ),
+        ),
+      );
+    };
+    const draw = () => {
+      if (out) return drawOut();
+      // The focus, the caret and words not kept yet go across the redraw.
+      const a = document.activeElement;
+      const held = a && el.contains(a) && a.dataset.k ? { k: a.dataset.k, text: a.textContent, at: caretIn(a) } : null;
+      const own = m.extras().filter((x) => x.kind === "copy" && (x.field === "stat") === isStat);
+      const kept = (isStat ? stats : hero).filter((e) => m.get(e).v !== "out");
+      const total = kept.length + own.length;
+      if (count) count.textContent = String(total);
+      const kids = isStat
+        ? [...kept.map((e, i) => stat(e, i + 1)), ...own.map((x, i) => addedStat(x, kept.length + i + 1)), draft ? draftStat(total + 1) : plus("Add a statistic")]
+        : [...kept.map((e, i) => row(e, i + 1)), ...own.map((x, i) => addedRow(x, kept.length + i + 1)), draft ? draftRow(total + 1) : plus("Add a statement")];
+      el.replaceChildren(h("div", { class: isStat ? "st-grid" : "cl-list" }, ...kids));
+      const back = held && el.querySelector(`[data-k="${CSS.escape(held.k)}"]`);
+      if (back) {
+        if (back.textContent !== held.text) back.textContent = held.text;
+        back.focus();
+        caretTo(back, held.at);
+      }
+    };
+    return live(el, draw);
+  };
+  // After the swipes: the colors, the faces, the copy and the statistics,
   // each its own review on one screen of the swipe.
-  decks.push({ title: "Colours", type: "panel", key: "step:colours", make: paletteLine });
+  decks.push({ title: "Colors", type: "panel", key: "step:colours", make: paletteLine });
   decks.push({ title: "Fonts", type: "panel", key: "step:fonts", make: fontLine });
   if (hero.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: () => copyLineup("hero") });
   if (stats.length) decks.push({ title: "Statistics", type: "panel", key: "step:stats", make: () => copyLineup("stats") });
 
-  // --- The end: what changed, approve or hold again, the answer.
-  const sumLine = h("p", { class: "summary" }, summary(m));
-  const answerPre = h("pre", { class: "answer-text" }, answerText(r, m));
-  const answerBox = h("div", { class: "answer", hidden: "" }, answerPre);
-  const foot = h("section", { class: "card brand-foot" }, sumLine, verdictBar(), answerBox);
+  // --- The board: all that is kept, in one card, part by part; or, a tab
+  // away, all that is out, each with + to bring it back. Approve and hold
+  // at its foot.
+  let mode = "board";
+  const outNow = () =>
+    [...m.entries.values()].filter((e) => {
+      const v = m.get(e).v;
+      return e.type === "value" ? v === "wrong" : v === "out";
+    }).length;
+  // A part of the board: a small label, then its things; hidden while it has
+  // none to show.
+  const part = (label, thing, has) => {
+    const el = h("section", { class: "board-part" }, h("h4", { class: "part-label" }, label), thing);
+    return live(el, () => (el.hidden = !has()));
+  };
+  // A picture on the board, at its own shape, in rows of one height. x takes
+  // it out; on the out board, + brings it back as a pick. A tap opens it whole.
+  const boardTile = (x, out, zl) => {
+    const { it, e } = x;
+    const label = `${it.n} ${it.id}`;
+    const logo = x.kind === "logo";
+    const ar = logo ? 1.6 : it.h > 2.5 * it.w ? 4 / 3 : it.w / it.h || 4 / 3;
+    let media;
+    if (logo) media = halves(it.file, label);
+    else if (isClip(it)) media = clip(it.file, it.thumb, label);
+    else {
+      const at = zl.length;
+      zl.push({ file: it.file, w: it.w, h: it.h, label: it.label ?? it.id, n: it.n, e });
+      media = h("button", { type: "button", class: "shot", "aria-label": `Open ${label}`, onclick: () => zoom.open(zl, at, zoomChips) }, still(it.thumb ?? it.file, label));
+    }
+    return h(
+      "div",
+      { class: `wall-tile${logo ? " logo" : ""}${m.get(e).g ? " is-regen" : ""}`, style: `--ar:${ar.toFixed(4)}` },
+      media,
+      h("span", { class: "n" }, String(it.n)),
+      h("span", { class: "regen-mark" }, icon("regen")),
+      out
+        ? backBtn(`Bring back ${label}`, () => edits.run(new SetAnswer(m, e, { v: "pick" }, here())))
+        : xBtn(`Take out ${label}`, () => edits.run(new SetAnswer(m, e, { v: "out", g: false }, here()))),
+    );
+  };
+  // A part of pictures, drawn again only when what it shows changes.
+  const imagePart = (title, items, out) => {
+    const wall = h("div", { class: "wall" });
+    const count = h("span", { class: "count" });
+    const el = h("section", { class: "board-part" }, h("h4", { class: "part-label" }, title, count), wall);
+    let last = null;
+    return live(el, () => {
+      const list = items.filter((x) => (m.get(x.e).v === "out") === out);
+      el.hidden = !list.length;
+      count.textContent = String(list.length);
+      const key = list.map((x) => `${x.e.key}${m.get(x.e).g ? "*" : ""}`).join(",");
+      if (key === last) return;
+      last = key;
+      const zl = [];
+      wall.replaceChildren(...list.map((x) => boardTile(x, out, zl)));
+    });
+  };
+  const outCount = h("span", { class: "count" });
+  const tabs = [h("button", { type: "button", class: "board-tab", onclick: () => show("board") }, "Board"), h("button", { type: "button", class: "board-tab", onclick: () => show("out") }, "Out", outCount)];
+  m.on(() => (outCount.textContent = String(outNow())));
+  outCount.textContent = String(outNow());
+  const body = h("div", { class: "board-body" });
+  function show(k) {
+    mode = k;
+    const out = k === "out";
+    tabs[0].setAttribute("aria-pressed", String(!out));
+    tabs[1].setAttribute("aria-pressed", String(out));
+    const anyGone = (list) => list.some(({ e }) => m.get(e).v === "wrong");
+    const none = h("p", { class: "board-none" }, "Nothing is out");
+    body.replaceChildren(
+      ...[
+        part("Colors", paletteLine(out), () => !out || anyGone(valueCards.colours)),
+        part("Fonts", fontLine(out), () => !out || anyGone(valueCards.fonts)),
+        ...imageParts.map((p) => imagePart(p.title, p.items, out)),
+        part("Copy", copyLineup("hero", null, out), () => (!out && hero.length > 0) || hero.some((e) => m.get(e).v === "out")),
+        part("Statistics", copyLineup("stats", null, out), () => !out || stats.some((e) => m.get(e).v === "out")),
+        out ? live(none, () => (none.hidden = outNow() > 0)) : null,
+      ].filter(Boolean),
+    );
+  }
+  const board = h(
+    "section",
+    { class: "card board" },
+    h("div", { class: "board-tabs" }, ...tabs, whole ? h("button", { type: "button", class: "board-tab", onclick: () => zoom.open(boardZoom, 0) }, "Canvas") : null),
+    body,
+    h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, ...verdicts), status, answerBox),
+  );
+  show("board");
 
   for (const e of m.entries.values()) for (const f of e.views) f();
   pressVerdicts();
-  drawWall();
   swipeWord();
   m.on(swipeWord);
-  if (m.brand) say("Tap the verdict again to copy the answer.");
+  if (m.brand) say("Tap again to copy");
 
-  const article = h("article", { class: "review" }, head, taste, ...kinds, copy, statCard, foot);
+  const article = h("article", { class: "review" }, head, board);
   article.swipe = swipe;
   return article;
 }
@@ -3262,7 +3441,7 @@ const picker = (() => {
         sync(true);
       }
     });
-    title.replaceChildren(h("span", { class: "note-name" }, "Add a colour"));
+    title.replaceChildren(h("span", { class: "note-name" }, "Add a color"));
     body.replaceChildren(h("div", { class: "wheel-wrap" }, wheel), val, h("div", { class: "hex-row" }, chip, hexIn));
     tools.replaceChildren(
       h("button", { type: "button", class: "deck-btn", onclick: close }, h("span", {}, "Cancel")),
@@ -3456,9 +3635,10 @@ const note = (() => {
 // The swipe: the review starts here. Each kind of asset in turn, one card at
 // a time, full screen, and only that card: the next is loaded out of sight.
 // Right picks, left is out, up reshoots with a note said while the card stays
-// in view. Undo steps back. A tap opens a picture whole or plays a clip. A
-// deck ends on what was decided. Then the colours, the faces and the copy,
-// each lined up on one screen, and the board after the last.
+// in view. Undo and redo at the top right step back and on again. A tap
+// opens a picture whole or plays a clip. A deck ends on what was decided.
+// Then the colors, the faces, the copy and the statistics, each lined up on
+// one screen, and the board after the last.
 const DECK = {
   asset: { left: "Out", up: "Reshoot", right: "Pick", icon: "regen", ask: "What should the next try fix?", do: { left: { v: "out", g: false }, right: { v: "pick", g: false }, up: { g: true } } },
 };
@@ -3470,7 +3650,7 @@ const deck = (() => {
   const el = h("div", { class: "deck", hidden: "", role: "dialog", "aria-label": "Swipe" }, bar, stage, tools);
   document.body.append(el);
   const still_ = matchMedia("(prefers-reduced-motion: reduce)");
-  let cur = null; // { s, d, i, history, busy }
+  let cur = null; // { s, d, i, busy }
   const dk = () => cur.s.decks[cur.d];
   const items = () => dk().items;
 
@@ -3478,7 +3658,7 @@ const deck = (() => {
     const dd = s.decks[d];
     if (!dd || (dd.type !== "panel" && !dd.items.length)) return;
     for (const v of document.querySelectorAll(".clip video")) v.pause();
-    cur = { s, d, i, history: [], busy: false };
+    cur = { s, d, i, busy: false };
     el.hidden = false;
     document.documentElement.style.overflow = "hidden";
     draw();
@@ -3586,13 +3766,19 @@ const deck = (() => {
     close();
     s.board();
   };
-  const topTools = () =>
-    h(
-      "span",
-      { class: "deck-top-tools" },
-      h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", disabled: cur.history.length ? null : "", onclick: undo }, icon("undo")),
-      h("button", { type: "button", class: "arrow", "aria-label": "Close", title: "Close", onclick: close }, icon("close")),
-    );
+  // Undo, redo and close at the top right: the one way back for any change.
+  const undoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => back(false) }, icon("undo"));
+  const redoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Redo", title: "Redo", onclick: () => back(true) }, icon("redo"));
+  const closeBtn = h("button", { type: "button", class: "arrow", "aria-label": "Close", title: "Close", onclick: () => close() }, icon("close"));
+  const syncTools = () => {
+    undoBtn.disabled = !edits.canUndo();
+    redoBtn.disabled = !edits.canRedo();
+  };
+  edits.on(syncTools);
+  const topTools = () => {
+    syncTools();
+    return h("span", { class: "deck-top-tools" }, undoBtn, redoBtn, closeBtn);
+  };
 
   // A lined up step: the whole line on one screen, then on.
   function drawPanel(dd) {
@@ -3687,12 +3873,16 @@ const deck = (() => {
     const x = items()[cur.i];
     const W = DECK[dk().type];
     const m = cur.s.m;
-    cur.history.push({ d: cur.d, i: cur.i, e: x.e, prev: m.get(x.e), seen: m.seen(x.e) });
-    m.see(x.e, true);
-    m.set(x.e, W.do[dir]);
-    if (dir !== "up") return fly(dir);
+    // Each swipe is one command, kept with where it was made, so that undo
+    // brings the card back.
+    const where = { s: cur.s, d: cur.d, i: cur.i };
+    if (dir !== "up") {
+      edits.run(new Swipe(m, x.e, W.do[dir], where));
+      return fly(dir);
+    }
     // Up: the card comes back to its place and stays while the note is said;
-    // it goes when the note is saved or skipped.
+    // it goes when the note is saved or skipped. The reshoot and its note are
+    // one command.
     const live = stage.querySelector(".deck-card");
     cur.busy = true;
     if (live) {
@@ -3702,15 +3892,17 @@ const deck = (() => {
       live.classList.add("going-up");
     }
     const c = cur;
+    let said = m.get(x.e).t;
     note.open({
       n: x.e.n,
       name: x.e.name,
       ask: W.ask,
-      text: m.get(x.e).t,
+      text: said,
       talk: true,
       clear: true,
-      onSave: (t) => m.set(x.e, { t }),
+      onSave: (t) => (said = t),
       onClose: () => {
+        edits.run(new Swipe(m, x.e, { ...W.do.up, t: said }, where));
         if (cur !== c) return;
         cur.busy = false;
         fly("up");
@@ -3738,15 +3930,24 @@ const deck = (() => {
     setTimeout(next, 230);
   }
 
-  function undo() {
+  // Undo and redo: the command is taken back, or done again, and the swipe
+  // goes to where it was made. A card swiped comes back to be swiped again;
+  // done again, the swipe goes on past it.
+  function back(redo) {
     if (!cur || cur.busy) return;
-    const last = cur.history.pop();
-    if (!last) return;
-    cur.s.m.see(last.e, last.seen);
-    cur.s.m.set(last.e, { v: last.prev.v, g: !!last.prev.g, t: last.prev.t });
-    cur.d = last.d;
-    cur.i = last.i;
-    draw();
+    const c = redo ? edits.redo() : edits.undo();
+    if (!c) return;
+    const w = c.where;
+    if (w && w.s === cur.s) {
+      const i = redo && c instanceof Swipe ? w.i + 1 : w.i;
+      if (w.d !== cur.d || i !== cur.i) {
+        cur.d = w.d;
+        cur.i = i;
+        return draw();
+      }
+    }
+    // A lined up step draws itself again as the answer changes.
+    if (dk().type !== "panel") draw();
   }
 
   function tap() {
@@ -3816,20 +4017,28 @@ const deck = (() => {
     });
   }
 
-  // Keys at a desk: the arrows decide, backspace undoes. Taken before the
-  // zoom's own keys, and left alone while the zoom or a note is open.
+  // Keys at a desk: the arrows decide, backspace or cmd Z undoes, shift cmd
+  // Z redoes. Taken before the zoom's own keys, and left alone while the
+  // zoom, a note or a sheet is open, or words are being typed.
   document.addEventListener(
     "keydown",
     (ev) => {
-      if (!cur || !zoomEl.hidden || note.isOpen() || picker.isOpen()) return;
+      if (!cur || !zoomEl.hidden || note.isOpen() || picker.isOpen() || typing(ev.target)) return;
+      const k = ev.key.toLowerCase();
       if (ev.key === "ArrowRight") decide("right");
       else if (ev.key === "ArrowLeft") decide("left");
       else if (ev.key === "ArrowUp") {
         ev.preventDefault();
         decide("up");
-      } else if (ev.key === "Backspace" || (ev.key === "z" && (ev.metaKey || ev.ctrlKey))) {
+      } else if (k === "z" && (ev.metaKey || ev.ctrlKey)) {
         ev.preventDefault();
-        undo();
+        back(ev.shiftKey);
+      } else if (k === "y" && ev.ctrlKey) {
+        ev.preventDefault();
+        back(true);
+      } else if (ev.key === "Backspace") {
+        ev.preventDefault();
+        back(false);
       } else if (ev.key === "Escape") close();
       else return;
       ev.stopPropagation();
@@ -3837,7 +4046,33 @@ const deck = (() => {
     true,
   );
 
-  return { open };
+  return { open, where: () => (cur ? { s: cur.s, d: cur.d, i: cur.i } : null) };
+})();
+
+// The page's own undo and redo, at the top right while there is anything to
+// take back or do again; the swipe has its own in the same place.
+(() => {
+  const undo = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => edits.undo() }, icon("undo"));
+  const redo = h("button", { type: "button", class: "arrow", "aria-label": "Redo", title: "Redo", onclick: () => edits.redo() }, icon("redo"));
+  const el = h("div", { class: "page-tools", hidden: "" }, undo, redo);
+  document.body.append(el);
+  edits.on(() => {
+    undo.disabled = !edits.canUndo();
+    redo.disabled = !edits.canRedo();
+    el.hidden = undo.disabled && redo.disabled;
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (!(ev.metaKey || ev.ctrlKey) || typing(ev.target) || note.isOpen() || picker.isOpen()) return;
+    const k = ev.key.toLowerCase();
+    if (k === "z") {
+      ev.preventDefault();
+      if (ev.shiftKey) edits.redo();
+      else edits.undo();
+    } else if (k === "y" && ev.ctrlKey) {
+      ev.preventDefault();
+      edits.redo();
+    }
+  });
 })();
 
 // Draws the list. A brand is drawn again only when its post changed.

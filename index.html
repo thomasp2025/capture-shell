@@ -2175,13 +2175,14 @@ field.addEventListener("input", () => {
 });
 
 // The capture review page. Reads /runs.json (npm run preview; the phone page
-// reads GitHub instead). It opens on the swipe: every asset of the newest
-// brand, one card at a time, nothing else in view, then its colors, faces,
-// copy and statistics, each lined up on one screen. What is kept makes the
-// board, alone: one card, the brand's wordmark at its top right, part by
-// part (colors, faces, logo, screens by shot, the other kinds, copy,
-// statistics), the swipe, approve and hold at its foot. A + at the end of a
-// part shows what is out of it, greyed, each with a way back.
+// reads GitHub instead). It shows the newest brand only, and opens on its
+// swipe: every asset, one card at a time, nothing else in view, then its
+// colors, faces, copy and statistics, each lined up on one screen. What is
+// kept makes the board, alone: one card, the brand's wordmark and site link
+// at its top left, part by part (colors, faces, logo, screens by shot, the
+// other kinds, copy, statistics), approve, hold and the swipe at its foot. A
+// + at the end of a part shows what is out of it, greyed, each with a way
+// back.
 //
 // Every change is a command: undo and redo at the top right take it back or
 // do it again. Every choice stays on this device; approve or hold copies the
@@ -4201,11 +4202,12 @@ const deck = (() => {
   });
 })();
 
-// Draws the list. A brand is drawn again only when its post changed.
+// Draws the list: the newest brand only, the older posts stay on their
+// branches out of view. It is drawn again only when its post changed.
 function render(data) {
   const items = [
     ...data.problems.map((p) => ({ key: `problem:${p.where}`, data: p, make: problemCard })),
-    ...data.runs.map((r) => ({ key: `brand:${r.brand}`, data: r, make: reviewCard })),
+    ...data.runs.slice(0, 1).map((r) => ({ key: `brand:${r.brand}`, data: r, make: reviewCard })),
   ];
   const keep = new Set();
   let prev = null;

@@ -1055,21 +1055,19 @@ ol {
   cursor: default;
 }
 /* The stage is measured so a card can fit its picture in it, wide or tall. */
+/* On a phone the picture runs edge to edge; its words take one line under it. */
 .deck-stage {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 0;
-  margin: 0 16px;
   container-type: size;
 }
 .deck-card {
   grid-area: 1 / 1;
   display: grid;
-  width: min(100cqw, 640px, calc((100cqh - 96px) * var(--ar)));
-  border-radius: var(--taste-radius);
-  background: var(--taste-panel);
-  overflow: hidden;
+  width: min(100cqw, 1280px, calc((100cqh - 52px) * var(--ar)));
+  background: var(--taste-ground);
   touch-action: none;
   cursor: grab;
   -webkit-user-select: none;
@@ -1081,13 +1079,28 @@ ol {
   opacity: 0.5;
   pointer-events: none;
 }
+.deck-card.behind .deck-caption {
+  visibility: hidden;
+}
+.deck-card.fill {
+  width: min(100cqw, 1280px);
+}
 .deck-media {
   position: relative;
   aspect-ratio: var(--ar);
-  margin: 8px 8px 0;
   border-radius: var(--taste-radius-inner);
-  background: var(--taste-ground);
+  background: var(--taste-panel);
   overflow: hidden;
+}
+.deck-card.fill .deck-media {
+  aspect-ratio: auto;
+  height: calc(100cqh - 52px);
+}
+.deck .score {
+  top: 10px;
+  right: 10px;
+  font-size: 12px;
+  line-height: 18px;
 }
 .deck-media img,
 .deck-media video {
@@ -1147,12 +1160,21 @@ ol {
   opacity: 1;
 }
 .deck-caption {
-  display: grid;
-  gap: 2px;
-  padding: 12px 16px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px;
+  padding: 10px 16px 0;
+}
+@container (min-width: 600px) {
+  .deck-caption {
+    padding-inline: 2px;
+  }
 }
 .deck-label {
   display: flex;
+  flex: 1;
   align-items: baseline;
   gap: 10px;
   min-width: 0;
@@ -1175,17 +1197,11 @@ ol {
   text-transform: uppercase;
   color: var(--taste-ink-soft);
 }
-.deck-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
+.deck-state {
+  flex: none;
   font-family: var(--taste-mono);
   font-size: 12px;
   line-height: 18px;
-  color: var(--taste-ink-faint);
-}
-.deck-state {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--taste-ink-soft);
@@ -1222,6 +1238,39 @@ ol {
   background: var(--taste-ink);
   color: var(--taste-ground);
 }
+@media (min-width: 600px) {
+  .deck-stage {
+    margin: 0 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .deck {
+    grid-template-columns: minmax(0, 1fr) 176px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .deck-stage {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    margin: 8px 0 8px 8px;
+  }
+  .deck-top {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 12px 0;
+  }
+  .deck-tools {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: 1fr;
+    align-content: end;
+    padding: 10px 12px 12px;
+  }
+  .deck-btn {
+    height: 48px;
+  }
+}
 .deck-done {
   position: absolute;
   inset: 0;
@@ -1251,6 +1300,130 @@ ol {
   gap: 8px;
   width: min(320px, 80vw);
   margin-top: 14px;
+}
+
+/* The note of a reshoot: a sheet from the bottom, the words as they are said. */
+.note {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: var(--taste-scrim);
+}
+.note-panel {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 592px;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: var(--taste-radius) var(--taste-radius) 0 0;
+  background: var(--taste-panel);
+}
+@media (min-width: 600px) {
+  .note {
+    align-items: center;
+  }
+  .note-panel {
+    padding-bottom: 20px;
+    border-radius: var(--taste-radius);
+  }
+}
+.note-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--taste-ink);
+  white-space: nowrap;
+}
+.note-n {
+  font-family: var(--taste-mono);
+  font-size: 12px;
+  color: var(--taste-ink-soft);
+}
+.note-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-text {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--taste-radius-inner);
+  background: var(--taste-track);
+  font: 400 16px/24px var(--taste-sans);
+  color: var(--taste-ink);
+  resize: none;
+  transition: background-color 150ms var(--taste-ease);
+}
+.note-text::placeholder {
+  color: var(--taste-ink-faint);
+}
+.note-text:focus {
+  outline: none;
+  background: var(--taste-selected);
+}
+.note-tools {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.note-tools.no-mic {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.note-mic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--taste-track);
+  color: var(--taste-ink);
+  transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+}
+.note-mic .icon {
+  width: 22px;
+  height: 22px;
+}
+.note-mic[aria-pressed="true"] {
+  background: var(--taste-ink);
+  color: var(--taste-ground);
+  animation: listening 1.4s var(--taste-ease) infinite;
+}
+@keyframes listening {
+  50% {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-mic[aria-pressed="true"] {
+    animation: none;
+  }
+}
+.note-line {
+  display: -webkit-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+  color: var(--taste-ink-body);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.note-line[hidden] {
+  display: none;
 }
 
 @media (hover: hover) {
@@ -1646,7 +1819,8 @@ field.addEventListener("input", () => {
 // The job: decide per asset pick, alternative or out, mark what to shoot
 // again, flag a wrong colour or font, then approve or hold, in two minutes.
 // The fast way is the swipe deck: screens, then recordings, then frames, one
-// card at a time, right to pick, left for out, up to reshoot.
+// card at a time, right to pick, left for out, up to reshoot. A reshoot takes
+// a note, said or typed: what the next try should fix.
 // The picks of capture come selected, so doing nothing agrees. Every choice
 // stays on this device; approve or hold copies the answer, which goes to the
 // Claude session by paste. Nothing is sent anywhere from here.
@@ -1682,6 +1856,7 @@ const ICONS = {
   right: '<path d="M9 5l7 7-7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   undo: '<path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
+  mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
   cards: '<rect x="8" y="3.5" width="11" height="15" rx="2"/><path d="M5 7v11a2.5 2.5 0 0 0 2.5 2.5H14"/>',
 };
 function icon(name) {
@@ -1826,9 +2001,11 @@ function answerModel(r) {
     get(e) {
       return { ...e.posted, ...state.items[e.key] };
     },
+    // A note (t) lives only with a reshoot: what the next try should fix.
     set(e, patch) {
       const next = { ...m.get(e), ...patch };
-      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g;
+      if (!next.g || !next.t) delete next.t;
+      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t;
       if (same) delete state.items[e.key];
       else state.items[e.key] = next;
       save();
@@ -1862,7 +2039,7 @@ function changes(m) {
       else if (e.type === "value") out[s.v === "wrong" ? "wrong" : "right"].push(e);
       else out[s.v === "out" ? "out" : "keep"].push(e);
     }
-    if (!!s.g !== !!e.posted.g && s.g) out[e.type === "asset" ? "reshoot" : "rewrite"].push(e);
+    if (s.g && (!e.posted.g || s.t)) out[e.type === "asset" ? "reshoot" : "rewrite"].push(e);
   }
   return out;
 }
@@ -1900,7 +2077,11 @@ function answerText(r, m) {
   for (const [k, word] of rows) {
     if (!c[k].length) continue;
     any = true;
-    lines.push(`${word}: ${c[k].map(name).join(", ")}`);
+    // A reshoot with notes takes a line each, its note after it.
+    if (c[k].some((e) => m.get(e).t)) {
+      lines.push(`${word}:`);
+      for (const e of c[k]) lines.push(`- ${name(e)}${m.get(e).t ? `: ${m.get(e).t}` : ""}`);
+    } else lines.push(`${word}: ${c[k].map(name).join(", ")}`);
   }
   if (!any) lines.push("No changes: the picks of capture stand.");
   return lines.join("\n");
@@ -1934,7 +2115,19 @@ function reviewCard(r) {
     );
     const regen = h(
       "button",
-      { type: "button", class: "chip-btn icon-btn", title: "Reshoot", "aria-label": "Reshoot", "aria-pressed": "false", onclick: (ev) => (ev.stopPropagation(), m.set(e, { g: !m.get(e).g })) },
+      {
+        type: "button",
+        class: "chip-btn icon-btn",
+        title: "Reshoot",
+        "aria-label": "Reshoot",
+        "aria-pressed": "false",
+        onclick: (ev) => {
+          ev.stopPropagation();
+          const on = !m.get(e).g;
+          m.set(e, { g: on });
+          if (on) note.open({ n: e.n, name: e.name, talk: true, onSave: (t) => m.set(e, { t }) });
+        },
+      },
       icon("regen"),
     );
     const sync = () => {
@@ -2169,6 +2362,19 @@ function reviewCard(r) {
       : null,
   );
 
+  // The note of a reshoot under its card; a tap opens it to change.
+  const noteLine = (e) => {
+    const el = h("button", { type: "button", class: "note-line", hidden: "", onclick: () => note.open({ n: e.n, name: e.name, text: m.get(e).t, talk: false, onSave: (t) => m.set(e, { t }) }) });
+    const sync = () => {
+      const t = m.get(e).t;
+      el.hidden = !t;
+      el.textContent = t ? `“${t}”` : "";
+    };
+    e.views.push(sync);
+    sync();
+    return el;
+  };
+
   // --- The assets, one card per kind, one rail per kind (per shot for screens).
   const tile = (it, kind, zoomList) => {
     const e = m.add({ key: `a:${kind}:${it.id}`, n: it.n, type: "asset", name: it.label ? `${it.id} (${it.label})` : it.id, posted: { v: it.verdict, g: it.regenerate } });
@@ -2197,6 +2403,7 @@ function reviewCard(r) {
         ),
         h("p", { class: "meta" }, h("span", { class: "id" }, it.label ?? it.id), it.by ? h("span", { class: "by" }, "yours") : null),
         assetChips(e),
+        noteLine(e),
       ),
       e,
     );
@@ -2427,7 +2634,7 @@ const zoom = (() => {
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (!cur) return;
+    if (!cur || note.isOpen()) return;
     if (e.key === "Escape") close();
     else if (e.key === "ArrowRight") show(cur.i + 1);
     else if (e.key === "ArrowLeft") show(cur.i - 1);
@@ -2444,6 +2651,140 @@ const zoom = (() => {
 })();
 
 const isClip = (it) => /\.mp4(\?|$)/i.test(it.file);
+
+// The note of a reshoot: what the next try should fix. It opens listening
+// when the phone can turn speech into text (its own dictation); a tap on the
+// mic stops or goes on, and the words can be changed by hand. Save keeps it
+// with the reshoot, and it goes in the answer by its number. Nothing is sent
+// from the page.
+const note = (() => {
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ASK = "What should the next try fix?";
+  const title = h("p", { class: "note-title" });
+  const ta = h("textarea", { class: "note-text", rows: "3", placeholder: ASK, "aria-label": "Note" });
+  const mic = h("button", { type: "button", class: "note-mic", "aria-label": "Talk", "aria-pressed": "false", onclick: () => (rec ? hush() : listen()) }, icon("mic"));
+  const tools = h(
+    "div",
+    { class: "note-tools" },
+    mic,
+    h("button", { type: "button", class: "deck-btn", onclick: () => finish(false) }, h("span", {}, "Skip")),
+    h("button", { type: "button", class: "deck-btn pick", onclick: () => finish(true) }, h("span", {}, "Save")),
+  );
+  const el = h("div", { class: "note", hidden: "", role: "dialog", "aria-label": "Note for the reshoot" }, h("div", { class: "note-panel" }, title, ta, tools));
+  document.body.append(el);
+  let cur = null;
+  let rec = null;
+  const noMic = () => {
+    mic.hidden = true;
+    tools.classList.add("no-mic");
+  };
+  if (!Speech) noMic();
+
+  function sync() {
+    mic.setAttribute("aria-pressed", String(!!rec));
+    ta.placeholder = rec ? "Listening" : ASK;
+  }
+  function listen() {
+    if (!Speech || rec) return;
+    const r = new Speech();
+    r.lang = navigator.language || "en-US";
+    r.continuous = true;
+    r.interimResults = true;
+    const base = ta.value.trim() ? `${ta.value.trim()} ` : "";
+    r.onresult = (ev) => {
+      let t = "";
+      for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      ta.value = base + t.trim();
+    };
+    r.onend = () => {
+      if (rec !== r) return;
+      rec = null;
+      sync();
+    };
+    r.onerror = (ev) => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") noMic();
+    };
+    try {
+      r.start();
+      rec = r;
+    } catch {}
+    sync();
+  }
+  function hush() {
+    const r = rec;
+    rec = null;
+    sync();
+    try {
+      r?.stop();
+    } catch {}
+  }
+  // Save waits a moment for the last words; skip drops them.
+  function finish(keep) {
+    if (!cur) return;
+    const c = cur;
+    const done = () => {
+      if (cur !== c) return;
+      cur = null;
+      el.hidden = true;
+      ta.blur();
+      if (keep) c.onSave(ta.value.trim());
+    };
+    const r = rec;
+    rec = null;
+    sync();
+    if (r && keep) {
+      r.onend = done;
+      setTimeout(done, 1500);
+      try {
+        r.stop();
+      } catch {
+        done();
+      }
+    } else {
+      try {
+        r?.abort();
+      } catch {}
+      done();
+    }
+  }
+  el.addEventListener("pointerdown", (ev) => {
+    if (ev.target === el) finish(true);
+  });
+  // The phone keyboard covers the bottom of the screen: the sheet rides on it.
+  const vv = window.visualViewport;
+  const lift = () => {
+    el.style.paddingBottom = vv ? `${Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop))}px` : "";
+  };
+  vv?.addEventListener("resize", lift);
+  vv?.addEventListener("scroll", lift);
+  el.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") finish(false);
+    else if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      finish(true);
+    } else return;
+    ev.stopPropagation();
+  });
+
+  return {
+    isOpen: () => !!cur,
+    // Opened from a tap or a swipe, so the mic, or the keyboard, may start.
+    open(o) {
+      if (cur) finish(true);
+      cur = o;
+      title.replaceChildren(h("span", { class: "note-n" }, String(o.n)), h("span", { class: "note-name" }, o.name));
+      ta.value = o.text ?? "";
+      el.hidden = false;
+      sync();
+      lift();
+      if (o.talk && Speech && !mic.hidden) listen();
+      else {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    },
+  };
+})();
 
 // The swipe deck: one kind at a time, one card at a time, full screen.
 // Right picks, left is out, up is reshoot; undo steps back. A tap opens a
@@ -2517,17 +2858,19 @@ const deck = (() => {
       });
       media = img;
     }
-    // The card takes the shape of its picture; a full page shows its top.
+    // The card takes the shape of its picture, as large as the stage
+    // allows; a full page fills the stage from its top.
     const page = it.h > 2.5 * it.w;
-    const ar = page ? 0.75 : it.w && it.h ? it.w / it.h : 4 / 3;
+    const ar = it.w && it.h ? it.w / it.h : 4 / 3;
     return h(
       "div",
-      { class: `deck-card ${live ? "live" : "behind"}`, style: `--ar: ${ar.toFixed(4)}` },
+      { class: `deck-card ${live ? "live" : "behind"}${page ? " fill" : ""}`, style: `--ar: ${ar.toFixed(4)}` },
       h(
         "div",
         { class: `deck-media${page ? " page" : ""}` },
         media,
         h("span", { class: "n" }, String(it.n)),
+        typeof it.score === "number" ? h("span", { class: "score" }, it.score.toFixed(2)) : null,
         h("span", { class: "stamp stamp-pick" }, "Pick"),
         h("span", { class: "stamp stamp-out" }, "Out"),
         h("span", { class: "stamp stamp-reshoot" }, "Reshoot"),
@@ -2536,7 +2879,7 @@ const deck = (() => {
         "div",
         { class: "deck-caption" },
         h("p", { class: "deck-label" }, x.shot ? h("span", { class: "deck-shot" }, x.shot) : null, h("span", { class: "id" }, it.label ?? it.id)),
-        h("p", { class: "deck-meta" }, h("span", {}, [it.label ? it.id : null, typeof it.score === "number" ? `score ${it.score.toFixed(2)}` : null].filter(Boolean).join(" · ")), h("span", { class: `deck-state ${state}` }, word)),
+        h("span", { class: `deck-state ${state}` }, word),
       ),
     );
   }
@@ -2614,7 +2957,9 @@ const deck = (() => {
     if (!cur || cur.busy || cur.i >= items().length) return;
     const x = items()[cur.i];
     cur.history.push({ d: cur.d, i: cur.i, e: x.e, prev: cur.m.get(x.e) });
-    cur.m.set(x.e, dir === "right" ? { v: "pick", g: false } : dir === "left" ? { v: "out", g: false } : { g: true });
+    const m = cur.m;
+    m.set(x.e, dir === "right" ? { v: "pick", g: false } : dir === "left" ? { v: "out", g: false } : { g: true });
+    if (dir === "up") note.open({ n: x.it.n, name: x.e.name, text: m.get(x.e).t, talk: true, onSave: (t) => m.set(x.e, { t }) });
     const live = stage.querySelector(".deck-card.live");
     const next = () => {
       cur.busy = false;
@@ -2637,7 +2982,7 @@ const deck = (() => {
     if (!cur || cur.busy) return;
     const last = cur.history.pop();
     if (!last) return;
-    cur.m.set(last.e, { v: last.prev.v, g: !!last.prev.g });
+    cur.m.set(last.e, { v: last.prev.v, g: !!last.prev.g, t: last.prev.t });
     cur.d = last.d;
     cur.i = last.i;
     draw();
@@ -2714,7 +3059,7 @@ const deck = (() => {
   document.addEventListener(
     "keydown",
     (ev) => {
-      if (!cur || !zoomEl.hidden) return;
+      if (!cur || !zoomEl.hidden || note.isOpen()) return;
       if (ev.key === "ArrowRight") decide("right");
       else if (ev.key === "ArrowLeft") decide("left");
       else if (ev.key === "ArrowUp") {

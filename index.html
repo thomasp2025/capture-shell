@@ -963,15 +963,15 @@ ol {
 .board {
   gap: 22px;
 }
-/* The head of the board stays at the top while the board scrolls: the
-   switch on the left; undo, redo and the wordmark on the right. */
+/* The head of the board stays at the top while the board scrolls: undo,
+   redo and the wordmark on the right. */
 .board-head {
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   margin: -16px -16px 0;
   padding: 16px 16px 12px;
@@ -985,44 +985,6 @@ ol {
 }
 .board-tools .wordmark {
   margin-left: 6px;
-}
-/* Board or out: one track, two halves, an ink light that slides to the
-   chosen half. */
-.board-switch {
-  position: relative;
-  display: inline-grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 3px;
-  border-radius: calc(var(--taste-radius-control) + 3px);
-  background: var(--taste-track);
-}
-.board-switch::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  border-radius: var(--taste-radius-control);
-  background: var(--taste-ink);
-  transition: transform 200ms var(--taste-ease);
-}
-.board-switch[data-at="out"]::before {
-  transform: translateX(100%);
-}
-.board-switch button {
-  position: relative;
-  height: 32px;
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--taste-ink-soft);
-  transition: color 150ms var(--taste-ease);
-}
-.board-switch button[aria-pressed="true"] {
-  color: var(--taste-ground);
 }
 .board-body {
   display: grid;
@@ -1059,18 +1021,72 @@ ol {
 .board-part .pal {
   flex-basis: 36px;
 }
-.board-none {
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
+/* What is out, shown once its part is opened: greyed, its + bright. */
+.wall-tile.is-out > :not(.x-btn) {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.pal.is-out {
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+}
+.pal.is-out .pal-text {
+  opacity: 0.45;
+}
+.fnt.is-out > :not(.x-btn),
+.cl.is-out > :not(.cl-tools),
+.st.is-out > :not(.cl-tools) {
+  opacity: 0.35;
+}
+/* The + at the end of a part, and the - that folds it again. */
+.pal-more,
+.fnt-more,
+.wall-more,
+.cl-more {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  padding: 0;
+  border: 0;
+  background: var(--taste-track);
   color: var(--taste-ink-soft);
+  transition: color 150ms var(--taste-ease), background-color 150ms var(--taste-ease);
+}
+.pal-more {
+  flex: 0 0 28px;
+}
+.pal-more::after {
+  display: none;
+}
+.pal-more .icon,
+.fnt-more .icon,
+.wall-more .icon,
+.cl-more .icon {
+  width: 16px;
+  height: 16px;
+}
+.fnt-more {
+  flex: 0 0 64px;
+}
+.wall-more {
+  flex-grow: 0;
+}
+.cl-more {
+  width: 36px;
+  height: 36px;
+  margin-top: 4px;
+  border-radius: var(--taste-radius-control);
+  background: rgba(127, 127, 127, 0.14);
+  color: var(--b-ink);
+}
+.st-grid .cl-more {
+  align-self: center;
 }
 .board .verdict {
   padding-top: 4px;
 }
 @container (min-width: 760px) {
-  .palette-wrap.out .pal {
-    flex: 0 1 160px;
+  .pal-more {
+    flex: 0 0 48px;
   }
 }
 @media (min-width: 561px) {
@@ -1522,6 +1538,14 @@ ol {
   flex: 1 1 0;
   min-height: 34px;
 }
+.deck-panel .pal-add {
+  flex: 0 0 40px;
+  min-height: 0;
+}
+.deck-panel .pal-more {
+  flex: 0 0 28px;
+  min-height: 0;
+}
 .deck-panel-in:has(.palette) {
   max-width: 1040px;
 }
@@ -1733,8 +1757,15 @@ ol {
   }
   .pal-add:hover,
   .fnt-add:hover,
-  .board-switch button:hover:not([aria-pressed="true"]) {
+  .pal-more:hover,
+  .fnt-more:hover,
+  .wall-more:hover,
+  .cl-more:hover {
     color: var(--taste-ink);
+  }
+  .is-out .x-btn,
+  .is-out .cl-tools {
+    opacity: 1;
   }
   .lineup [contenteditable]:hover:not(:focus) {
     background: rgba(127, 127, 127, 0.08);
@@ -2086,8 +2117,8 @@ field.addEventListener("input", () => {
 // copy and statistics, each lined up on one screen. What is kept makes the
 // board, alone: one card, the brand's wordmark at its top right, part by
 // part (colors, faces, logo, screens by shot, the other kinds, copy,
-// statistics), the swipe, approve and hold at its foot. What is out waits on
-// the out board, a switch away, each with a way back.
+// statistics), the swipe, approve and hold at its foot. A + at the end of a
+// part shows what is out of it, greyed, each with a way back.
 //
 // Every change is a command: undo and redo at the top right take it back or
 // do it again. Every choice stays on this device; approve or hold copies the
@@ -2125,6 +2156,7 @@ const ICONS = {
   right: '<path d="M9 5l7 7-7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
   undo: '<path d="M9 6 4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
   redo: '<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 0 0 0 10h3"/>',
   mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>',
@@ -2303,16 +2335,18 @@ function answerModel(r) {
       return { ...e.posted, ...state.items[e.key] };
     },
     // An answer as a whole. A note (t) lives only with a reshoot or a wrong
-    // value: what the next try should fix. New words (x) live with copy.
+    // value: what the next try should fix. New words (x) live with copy. When
+    // a thing came back from out (b) puts it at the end of what is kept.
     norm(s) {
       const next = { ...s };
       if (!(next.g || next.v === "wrong") || !next.t) delete next.t;
       if (!next.x) delete next.x;
+      if (!next.b || next.v === "out" || next.v === "wrong") delete next.b;
       return next;
     },
     put(e, s) {
       const next = m.norm(s);
-      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t && !next.x;
+      const same = (next.v ?? null) === (e.posted.v ?? null) && !!next.g === !!e.posted.g && !next.t && !next.x && !next.b;
       if (same) delete state.items[e.key];
       else state.items[e.key] = next;
       save();
@@ -2373,7 +2407,11 @@ function answerModel(r) {
 // no place behind to bring it back from.
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const sameAnswer = (a, b) =>
-  (a.v ?? null) === (b.v ?? null) && !!a.g === !!b.g && (a.t ?? "") === (b.t ?? "") && JSON.stringify(a.x ?? null) === JSON.stringify(b.x ?? null);
+  (a.v ?? null) === (b.v ?? null) &&
+  !!a.g === !!b.g &&
+  (a.t ?? "") === (b.t ?? "") &&
+  JSON.stringify(a.x ?? null) === JSON.stringify(b.x ?? null) &&
+  (a.b ?? 0) === (b.b ?? 0);
 class Command {
   // where: the step of the swipe it was made on ({ s, d, i }), or null.
   constructor(where = null) {
@@ -2753,10 +2791,7 @@ function reviewCard(r) {
       }
       deck.open(swipe, 0, 0);
     },
-    board: () => {
-      show("board");
-      board.scrollIntoView({ block: "start" });
-    },
+    board: () => board.scrollIntoView({ block: "start" }),
   };
   const swipeAll = h("button", { type: "button", class: "verdict-btn swipe-again", onclick: () => swipe.resume() }, icon("cards"), h("span", {}, "Swipe"));
   const swipeWord = () => {
@@ -2791,6 +2826,24 @@ function reviewCard(r) {
   };
   // Where a change is made: the step of the swipe it is on, or the page.
   const here = () => deck.where();
+  // What is kept, in its posted order; what came back from out after it, in
+  // the order it came back.
+  const inOrder = (list, eOf) =>
+    list
+      .map((x, i) => ({ x, i, b: m.get(eOf(x)).b ?? 0 }))
+      .sort((p, q) => p.b - q.b || p.i - q.i)
+      .map((p) => p.x);
+  // The + at the end of a part: it shows what is out of it, greyed, each
+  // with its own + to bring it back, and the way to add a new one; - folds
+  // them away again.
+  const moreBtn = (cls, open, toggle, style = null) =>
+    h(
+      "button",
+      { type: "button", class: cls, style, "aria-expanded": String(open), "aria-label": open ? "Less" : "More", title: open ? "Less" : "More", onmousedown: (ev) => ev.preventDefault(), onclick: toggle },
+      icon(open ? "minus" : "plus"),
+    );
+  // Back from out: as posted where it was posted in, and at the end.
+  const backValue = (e) => ({ v: e.posted.v === "wrong" ? "right" : undefined, b: Date.now() });
   // x takes a thing out; on the out board, + brings it back. Neither takes
   // the focus, so words being typed elsewhere are not cut off.
   const cornerBtn = (label, name, onclick) =>
@@ -2814,35 +2867,37 @@ function reviewCard(r) {
   };
   // The colors: stripes, one under the other, where the line is narrow;
   // columns side by side where it is wide. The words always read across.
-  // Numbered from 1 as they stand. Out: the colors taken out, each with +.
-  const paletteLine = (out = false) => {
+  // Numbered from 1 as they stand. The + at the end shows the colors taken
+  // out, greyed, and the wheel to add one.
+  const paletteLine = () => {
     const line = h("div", { class: "palette" });
-    const el = h("div", { class: `palette-wrap${out ? " out" : ""}` }, line);
-    const bar = (value, role, n, btn, added) =>
+    const el = h("div", { class: "palette-wrap" }, line);
+    let open = false;
+    const bar = (value, role, n, btn, cls = "") =>
       h(
         "div",
-        { class: `pal${added ? " added" : ""}`, style: `--c:${value};--t:${inkOn(value)}` },
+        { class: `pal${cls}`, style: `--c:${value};--t:${inkOn(value)}` },
         btn,
-        h("span", { class: "pal-text" }, h("span", { class: "pal-name" }, h("span", { class: "pal-n" }, String(n)), h("span", { class: "pal-role" }, role)), h("span", { class: "pal-hex", title: value }, shown(value))),
-      );
-    return live(el, () => {
-      const list = valueCards.colours.filter(({ e }) => (m.get(e).v === "wrong") === out);
-      const added = out ? [] : m.extras().filter((x) => x.kind === "colour");
-      line.replaceChildren(
-        ...list.map(({ e, colour }, i) =>
-          bar(
-            colour.value,
-            colour.role,
-            i + 1,
-            out
-              ? backBtn(`Bring back ${colour.role}`, () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "wrong" ? "right" : undefined }, here())))
-              : xBtn(`Remove ${colour.role}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))),
-          ),
+        h(
+          "span",
+          { class: "pal-text" },
+          h("span", { class: "pal-name" }, n ? h("span", { class: "pal-n" }, String(n)) : null, h("span", { class: "pal-role" }, role)),
+          h("span", { class: "pal-hex", title: value }, shown(value)),
         ),
-        ...added.map((x, i) => bar(x.value, "added", list.length + i + 1, xBtn("Remove added", () => edits.run(new DropExtra(m, x, here()))), true)),
-        ...(out
-          ? []
-          : [
+      );
+    const draw = () => {
+      const kept = inOrder(
+        valueCards.colours.filter(({ e }) => m.get(e).v !== "wrong"),
+        (c) => c.e,
+      );
+      const gone = valueCards.colours.filter(({ e }) => m.get(e).v === "wrong");
+      const added = m.extras().filter((x) => x.kind === "colour");
+      line.replaceChildren(
+        ...kept.map(({ e, colour }, i) => bar(colour.value, colour.role, i + 1, xBtn(`Remove ${colour.role}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))))),
+        ...added.map((x, i) => bar(x.value, "added", kept.length + i + 1, xBtn("Remove added", () => edits.run(new DropExtra(m, x, here()))), " added")),
+        ...(open
+          ? [
+              ...gone.map(({ e, colour }) => bar(colour.value, colour.role, null, backBtn(`Bring back ${colour.role}`, () => edits.run(new SetAnswer(m, e, backValue(e), here()))), " is-out")),
               h(
                 "button",
                 {
@@ -2855,40 +2910,44 @@ function reviewCard(r) {
                 icon("plus"),
                 h("span", { class: "pal-add-word" }, "Add a color"),
               ),
-            ]),
+            ]
+          : []),
+        moreBtn("pal pal-more", open, () => {
+          open = !open;
+          draw();
+        }),
       );
-    });
+    };
+    return live(el, draw);
   };
-  const fontLine = (out = false) => {
+  const fontLine = () => {
     const el = h("div", { class: "fonts" });
-    const cell = (family, role, btn, added) => {
+    let open = false;
+    const cell = (family, role, btn, cls = "") => {
       const ff = `font-family:"${family}", var(--taste-sans)`;
       return h(
         "div",
-        { class: `fnt${added ? " added" : ""}` },
+        { class: `fnt${cls}` },
         btn,
         h("span", { class: "fnt-aa", style: ff }, "Aa"),
         h("span", { class: "fnt-name", style: ff }, family),
         h("span", { class: "fnt-role" }, role),
       );
     };
-    return live(el, () => {
-      const list = valueCards.fonts.filter(({ e }) => (m.get(e).v === "wrong") === out);
-      const added = out ? [] : m.extras().filter((x) => x.kind === "font");
+    const draw = () => {
+      const kept = inOrder(
+        valueCards.fonts.filter(({ e }) => m.get(e).v !== "wrong"),
+        (c) => c.e,
+      );
+      const gone = valueCards.fonts.filter(({ e }) => m.get(e).v === "wrong");
+      const added = m.extras().filter((x) => x.kind === "font");
+      const site = (f) => (f.site ? ` · site ${f.site.join(", ")}` : "");
       el.replaceChildren(
-        ...list.map(({ e, font: f }, i) =>
-          cell(
-            f.family,
-            `${i + 1} · ${f.role}${f.site ? ` · site ${f.site.join(", ")}` : ""}`,
-            out
-              ? backBtn(`Bring back ${f.family}`, () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "wrong" ? "right" : undefined }, here())))
-              : xBtn(`Remove ${f.family}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))),
-          ),
-        ),
-        ...added.map((x, i) => cell(x.value, `${list.length + i + 1} · added`, xBtn(`Remove ${x.value}`, () => edits.run(new DropExtra(m, x, here()))), true)),
-        ...(out
-          ? []
-          : [
+        ...kept.map(({ e, font: f }, i) => cell(f.family, `${i + 1} · ${f.role}${site(f)}`, xBtn(`Remove ${f.family}`, () => edits.run(new SetAnswer(m, e, { v: "wrong" }, here()))))),
+        ...added.map((x, i) => cell(x.value, `${kept.length + i + 1} · added`, xBtn(`Remove ${x.value}`, () => edits.run(new DropExtra(m, x, here()))), " added")),
+        ...(open
+          ? [
+              ...gone.map(({ e, font: f }) => cell(f.family, `${f.role}${site(f)}`, backBtn(`Bring back ${f.family}`, () => edits.run(new SetAnswer(m, e, backValue(e), here()))), " is-out")),
               h(
                 "button",
                 {
@@ -2906,9 +2965,15 @@ function reviewCard(r) {
                 icon("plus"),
                 h("span", {}, "Add a font"),
               ),
-            ]),
+            ]
+          : []),
+        moreBtn("fnt fnt-more", open, () => {
+          open = !open;
+          draw();
+        }),
       );
-    });
+    };
+    return live(el, draw);
   };
 
   // --- The assets: each kind a deck of the swipe, and parts of the board:
@@ -2946,12 +3011,20 @@ function reviewCard(r) {
   const statPosted = (e) => ({ num: fmt(e.line.stat), label: e.line.stat.label });
   const statNow = (e) => m.get(e).x ?? statPosted(e);
   const statAdded = (x) => (x.num != null ? { num: x.num, label: x.label ?? "" } : splitStat(x.value));
-  const copyLineup = (part, count, out = false) => {
+  const copyLineup = (part) => {
     const el = h("div", { class: "lineup", style: look });
     const isStat = part === "stats";
     // A line being added, not kept yet: { text }, or { num, label }.
     let draft = null;
+    // Open: the lines taken out show, greyed, with the way to add one.
+    let open = false;
     const tools = (onX) => h("span", { class: "cl-tools" }, xBtn("Take out", onX));
+    const again = (e) => h("span", { class: "cl-tools" }, backBtn("Bring back", () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "out" ? "keep" : undefined, b: Date.now() }, here()))));
+    const more = () =>
+      moreBtn("cl-more", open, () => {
+        open = !open;
+        draw();
+      });
     const plus = (word) =>
       h(
         "button",
@@ -3080,41 +3153,39 @@ function reviewCard(r) {
         },
       });
 
-    // Out: the lines taken out, as they read, each with + to bring it back.
-    const drawOut = () => {
-      const gone = (isStat ? stats : hero).filter((e) => m.get(e).v === "out");
-      const again = (e) => backBtn("Bring back", () => edits.run(new SetAnswer(m, e, { v: e.posted.v === "out" ? "keep" : undefined }, here())));
-      el.replaceChildren(
-        h(
-          "div",
-          { class: isStat ? "st-grid" : "cl-list" },
-          ...gone.map((e, i) =>
-            isStat
-              ? h("div", { class: "st" }, h("span", { class: "cl-tools" }, again(e)), h("span", { class: "cl-n" }, String(i + 1)), h("span", { class: "st-value" }, statNow(e).num), h("span", { class: "st-label" }, statNow(e).label))
-              : h(
-                  "div",
-                  { class: `cl cl-${e.line.field.replace(" ", "-")}` },
-                  h("span", { class: "cl-n" }, String(i + 1)),
-                  h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, m.get(e).x ?? e.line.text)),
-                  h("span", { class: "cl-tools" }, again(e)),
-                ),
-          ),
-        ),
-      );
-    };
+    // A line taken out, as it reads, greyed, with + to bring it back.
+    const goneRow = (e) =>
+      h("div", { class: `cl cl-${e.line.field.replace(" ", "-")} is-out` }, h("span", { class: "cl-n" }), h("div", { class: "cl-body" }, h("p", { class: "cl-text" }, m.get(e).x ?? e.line.text)), again(e));
+    const goneStat = (e) =>
+      h("div", { class: "st is-out" }, again(e), h("span", { class: "cl-n" }), h("span", { class: "st-value" }, statNow(e).num), h("span", { class: "st-label" }, statNow(e).label));
     const draw = () => {
-      if (out) return drawOut();
       // The focus, the caret and words not kept yet go across the redraw.
       const a = document.activeElement;
       const held = a && el.contains(a) && a.dataset.k ? { k: a.dataset.k, text: a.textContent, at: caretIn(a) } : null;
       const own = m.extras().filter((x) => x.kind === "copy" && (x.field === "stat") === isStat);
-      const kept = (isStat ? stats : hero).filter((e) => m.get(e).v !== "out");
+      const all = isStat ? stats : hero;
+      const kept = inOrder(
+        all.filter((e) => m.get(e).v !== "out"),
+        (e) => e,
+      );
+      const gone = all.filter((e) => m.get(e).v === "out");
       const total = kept.length + own.length;
-      if (count) count.textContent = String(total);
       const kids = isStat
-        ? [...kept.map((e, i) => stat(e, i + 1)), ...own.map((x, i) => addedStat(x, kept.length + i + 1)), draft ? draftStat(total + 1) : plus("Add a statistic")]
-        : [...kept.map((e, i) => row(e, i + 1)), ...own.map((x, i) => addedRow(x, kept.length + i + 1)), draft ? draftRow(total + 1) : plus("Add a statement")];
-      el.replaceChildren(h("div", { class: isStat ? "st-grid" : "cl-list" }, ...kids));
+        ? [
+            ...kept.map((e, i) => stat(e, i + 1)),
+            ...own.map((x, i) => addedStat(x, kept.length + i + 1)),
+            draft ? draftStat(total + 1) : null,
+            ...(open ? [...gone.map(goneStat), draft ? null : plus("Add a statistic")] : []),
+            more(),
+          ]
+        : [
+            ...kept.map((e, i) => row(e, i + 1)),
+            ...own.map((x, i) => addedRow(x, kept.length + i + 1)),
+            draft ? draftRow(total + 1) : null,
+            ...(open ? [...gone.map(goneRow), draft ? null : plus("Add a statement")] : []),
+            more(),
+          ];
+      el.replaceChildren(h("div", { class: isStat ? "st-grid" : "cl-list" }, ...kids.filter(Boolean)));
       const back = held && el.querySelector(`[data-k="${CSS.escape(held.k)}"]`);
       if (back) {
         if (back.textContent !== held.text) back.textContent = held.text;
@@ -3131,23 +3202,13 @@ function reviewCard(r) {
   if (hero.length) decks.push({ title: "Copy", type: "panel", key: "step:copy", make: () => copyLineup("hero") });
   if (stats.length) decks.push({ title: "Statistics", type: "panel", key: "step:stats", make: () => copyLineup("stats") });
 
-  // --- The board: all that is kept, in one card, part by part; or, a switch
-  // away, all that is out, each with + to bring it back. The swipe, approve
-  // and hold at its foot.
-  let mode = "board";
-  const outNow = () =>
-    [...m.entries.values()].filter((e) => {
-      const v = m.get(e).v;
-      return e.type === "value" ? v === "wrong" : v === "out";
-    }).length;
-  // A part of the board: a small label, then its things; hidden while it has
-  // none to show.
-  const part = (label, thing, has) => {
-    const el = h("section", { class: "board-part" }, h("h4", { class: "part-label" }, label), thing);
-    return live(el, () => (el.hidden = !has()));
-  };
+  // --- The board: all that is kept, in one card, part by part. A + at the
+  // end of each part shows what is out of it, greyed, to bring back. The
+  // swipe, approve and hold at its foot.
+  const part = (label, thing) => h("section", { class: "board-part" }, h("h4", { class: "part-label" }, label), thing);
   // A picture on the board, at its own shape, in rows of one height. x takes
-  // it out; on the out board, + brings it back as a pick. A tap opens it whole.
+  // it out. Out, it shows greyed once its part is opened, and + brings it
+  // back as a pick, at the end of the part. A tap opens it whole.
   const boardTile = (x, out, zl) => {
     const { it, e } = x;
     const label = `${it.n} ${it.id}`;
@@ -3163,35 +3224,55 @@ function reviewCard(r) {
     }
     return h(
       "div",
-      { class: `wall-tile${logo ? " logo" : ""}${m.get(e).g ? " is-regen" : ""}`, style: `--ar:${ar.toFixed(4)}` },
+      { class: `wall-tile${logo ? " logo" : ""}${out ? " is-out" : ""}${m.get(e).g ? " is-regen" : ""}`, style: `--ar:${ar.toFixed(4)}` },
       media,
       h("span", { class: "n" }, String(it.n)),
       h("span", { class: "regen-mark" }, icon("regen")),
       out
-        ? backBtn(`Bring back ${label}`, () => edits.run(new SetAnswer(m, e, { v: "pick" }, here())))
+        ? backBtn(`Bring back ${label}`, () => edits.run(new SetAnswer(m, e, { v: "pick", b: Date.now() }, here())))
         : xBtn(`Take out ${label}`, () => edits.run(new SetAnswer(m, e, { v: "out", g: false }, here()))),
     );
   };
-  // A part of pictures, drawn again only when what it shows changes.
-  const imagePart = (title, items, out) => {
+  // A part of pictures, drawn again only when what it shows changes. Its +
+  // is there while anything of it is out.
+  const imagePart = (title, items) => {
     const wall = h("div", { class: "wall" });
     const count = h("span", { class: "count" });
     const el = h("section", { class: "board-part" }, h("h4", { class: "part-label" }, title, count), wall);
+    let open = false;
     let last = null;
-    return live(el, () => {
-      const list = items.filter((x) => (m.get(x.e).v === "out") === out);
-      el.hidden = !list.length;
-      count.textContent = String(list.length);
-      const key = list.map((x) => `${x.e.key}${m.get(x.e).g ? "*" : ""}`).join(",");
+    const draw = () => {
+      const kept = inOrder(
+        items.filter((x) => m.get(x.e).v !== "out"),
+        (x) => x.e,
+      );
+      const gone = items.filter((x) => m.get(x.e).v === "out");
+      if (!gone.length) open = false;
+      count.textContent = String(kept.length);
+      const key = [open, ...kept.map((x) => `${x.e.key}${m.get(x.e).g ? "*" : ""}`), "|", ...(open ? gone.map((x) => x.e.key) : [gone.length > 0])].join(",");
       if (key === last) return;
       last = key;
       const zl = [];
-      wall.replaceChildren(...list.map((x) => boardTile(x, out, zl)));
-    });
+      wall.replaceChildren(
+        ...kept.map((x) => boardTile(x, false, zl)),
+        ...(open ? gone.map((x) => boardTile(x, true, zl)) : []),
+        ...(gone.length
+          ? [
+              moreBtn(
+                "wall-tile wall-more",
+                open,
+                () => {
+                  open = !open;
+                  draw();
+                },
+                "--ar:0.6",
+              ),
+            ]
+          : []),
+      );
+    };
+    return live(el, draw);
   };
-  // Board or out: two halves, the chosen one lit, the light sliding over.
-  const tabs = ["board", "out"].map((k) => h("button", { type: "button", "aria-pressed": "false", onclick: () => show(k) }, k === "board" ? "Board" : "Out"));
-  const switcher = h("div", { class: "board-switch", role: "group", "aria-label": "Board or out" }, ...tabs);
   // Undo and redo at the top right, beside the wordmark, in the head that
   // stays at the top while the board scrolls.
   const undoBtn = h("button", { type: "button", class: "arrow", "aria-label": "Undo", title: "Undo", onclick: () => edits.undo() }, icon("undo"));
@@ -3202,34 +3283,21 @@ function reviewCard(r) {
   };
   edits.on(syncUndo);
   syncUndo();
-  const body = h("div", { class: "board-body" });
-  function show(k) {
-    mode = k;
-    const out = k === "out";
-    tabs[0].setAttribute("aria-pressed", String(!out));
-    tabs[1].setAttribute("aria-pressed", String(out));
-    switcher.dataset.at = k;
-    const anyGone = (list) => list.some(({ e }) => m.get(e).v === "wrong");
-    const none = h("p", { class: "board-none" }, "Nothing is out");
-    body.replaceChildren(
-      ...[
-        part("Colors", paletteLine(out), () => !out || anyGone(valueCards.colours)),
-        part("Fonts", fontLine(out), () => !out || anyGone(valueCards.fonts)),
-        ...imageParts.map((p) => imagePart(p.title, p.items, out)),
-        part("Copy", copyLineup("hero", null, out), () => (!out && hero.length > 0) || hero.some((e) => m.get(e).v === "out")),
-        part("Statistics", copyLineup("stats", null, out), () => !out || stats.some((e) => m.get(e).v === "out")),
-        out ? live(none, () => (none.hidden = outNow() > 0)) : null,
-      ].filter(Boolean),
-    );
-  }
   const board = h(
     "section",
     { class: "card board" },
-    h("div", { class: "board-head" }, switcher, h("div", { class: "board-tools" }, undoBtn, redoBtn, brandMark)),
-    body,
+    h("div", { class: "board-head" }, h("div", { class: "board-tools" }, undoBtn, redoBtn, brandMark)),
+    h(
+      "div",
+      { class: "board-body" },
+      part("Colors", paletteLine()),
+      part("Fonts", fontLine()),
+      ...imageParts.map((p) => imagePart(p.title, p.items)),
+      part("Copy", copyLineup("hero")),
+      part("Statistics", copyLineup("stats")),
+    ),
     h("div", { class: "verdict" }, h("div", { class: "verdict-row" }, swipeAll, ...verdicts), status, answerBox),
   );
-  show("board");
 
   for (const e of m.entries.values()) for (const f of e.views) f();
   pressVerdicts();
